@@ -85,6 +85,45 @@ test('chapter references do not cross sentences, paragraphs or pages',()=>{
 test('a repeated line is kept only once',()=>{
   assert.equal(study([...pages,...pages]).summary.length,4);
 });
+test('repeated statements differing only in final assertion punctuation keep the first verbatim and its page',()=>{
+  const samePage = study([{page:1,text:'La fotosintesi produce ossigeno. La fotosintesi produce ossigeno!'}]);
+  assert.deepEqual(samePage.summary.map(s=>[s.text,s.page]),[['La fotosintesi produce ossigeno.',1]]);
+  assert.deepEqual(samePage.cards.map(c=>[c.text,c.page]),[['La fotosintesi produce ossigeno.',1]]);
+
+  const acrossPages = study([
+    {page:2,text:'La fotosintesi produce ossigeno.'},
+    {page:5,text:'La fotosintesi produce ossigeno!'},
+    {page:6,text:'La fotosintesi produce ossigeno…'},
+    {page:7,text:'La fotosintesi produce ossigeno'}
+  ]);
+  assert.deepEqual(acrossPages.summary.map(s=>[s.text,s.page]),[['La fotosintesi produce ossigeno.',2]]);
+  assert.deepEqual(acrossPages.cards.map(c=>[c.text,c.page]),[['La fotosintesi produce ossigeno.',2]]);
+});
+test('questions stay distinct from assertions and internal differences including decimals are preserved',()=>{
+  const qa = study([
+    {page:1,text:'La fotosintesi produce ossigeno.'},
+    {page:2,text:'La fotosintesi produce ossigeno?'},
+    {page:3,text:'La fotosintesi produce ossigeno?!'}
+  ]);
+  assert.deepEqual(qa.summary.map(s=>[s.text,s.page]),[
+    ['La fotosintesi produce ossigeno.',1],
+    ['La fotosintesi produce ossigeno?',2]
+  ]);
+  assert.equal(qa.cards.length,2);
+
+  const distinct = [
+    {page:1,text:'La soluzione presenta valore 1.5 nel test iniziale.'},
+    {page:2,text:'La soluzione presenta valore 1.6 nel test iniziale.'},
+    {page:3,text:'La formula usa il valore 3.'},
+    {page:4,text:'La formula usa il valore 3.0.'},
+    {page:5,text:'Il campione contiene la sigla CO nella prova.'},
+    {page:6,text:'Il campione contiene la sigla Co nella prova.'}
+  ];
+  assert.deepEqual(
+    study(distinct).summary.map(s=>[s.text,s.page]),
+    distinct.map(d=>[d.text,d.page])
+  );
+});
 test('quiz has unique choices, a single correct word and grounded distractors',()=>{
   const {quiz}=study(pages);
   assert.ok(quiz.length>1);

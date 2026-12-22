@@ -107,16 +107,22 @@ function joinRuns(items) {
   return clean(result);
 }
 
+function statementKey(line) {
+  const body = line.replace(/\s+/g, ' ').trim().replace(/[.!…]+$/u, '');
+  return body.endsWith('?') ? body.replace(/[.!…?]+$/u, '') + '?' : body;
+}
+
 export function study(pages, limit=6) {
   const sentences = [], seen = new Set(), counts = new Map();
   for (const {text,page} of pages) {
     for (const line of splitText(text)) {
-      if (line.length < 20 || line.length > 650 || seen.has(line)) continue;
+      const key = statementKey(line);
+      if (line.length < 20 || line.length > 650 || seen.has(key)) continue;
       const terms = tokens(line);
       const keys = new Set(terms.map(t=>t.key));
       if (keys.size < 2) continue;
-      seen.add(line);
-      for (const key of keys) counts.set(key, (counts.get(key)||0)+1);
+      seen.add(key);
+      for (const word of keys) counts.set(word, (counts.get(word)||0)+1);
       sentences.push({text:line,page,terms,keys,id:sentences.length});
     }
   }
