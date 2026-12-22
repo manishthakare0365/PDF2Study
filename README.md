@@ -1,10 +1,30 @@
 # PDF2Study
 
+**Turn a PDF into flashcards you can check against the original page.** Open a single HTML file, try a sample lesson and export the cards you want to keep. No account or document upload required.
+
+[**Try the English editor**](https://pdf2study.fitpier2.chatgpt.site/#review) · [**Download offline**](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html) · [Guida italiana](#italiano) · [JavaScript API](INTEGRATION.md) · [MIT](LICENSE)
+
+![Example from page 5. Chlorophyll absorbs sunlight inside a blank. The answer is chloroplasts.](docs/example.svg)
+
+The full study app is in Italian. The English demo opens with editable sample cards. Try changing an answer, excluding a card and downloading the TSV. Scanned pages need OCR first.
+
+## Make your first contribution
+
+[Browse beginner issues](https://github.com/uhfra/PDF2Study/contribute) · [All help wanted](https://github.com/uhfra/PDF2Study/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22) · [Setup and tests](CONTRIBUTING.md#english)
+
+| Interested in | Try this locally | Start here |
+| --- | --- | --- |
+| Text processing | Paste a list with indented bullets and compare the extracted passages | [Sentence tests](tests/study.test.mjs) |
+| Accessibility | Review the sample deck using only Tab, Shift+Tab, Space and Enter | [Review editor](src/editor.mjs) |
+| Learning tools | Import a sample TSV into Anki and compare the front, back and page | [Export code](src/deck.mjs) |
+
+Check the latest comments before starting. If you get stuck, share a small invented example in the issue. Italian and English are both welcome.
+
+## Italiano
+
 **Ripassa i tuoi appunti direttamente nel browser.** Importa un PDF con testo selezionabile oppure incolla un paragrafo. L’app prepara una sintesi, flashcard, quiz e domande per l’orale. Per ogni estratto da PDF puoi risalire alla pagina di origine.
 
 [**Apri PDF2Study online**](https://pdf2study.fitpier2.chatgpt.site) · [Scarica PDF2Study.html](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html) · [Guida in italiano](#come-iniziare) · [English guide](#english-guide)
-
-[**Try the flashcard editor in English**](https://pdf2study.fitpier2.chatgpt.site/#review) · [JavaScript API](INTEGRATION.md) · [Find a first issue](https://github.com/uhfra/PDF2Study/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22good+first+issue%22) · [Contributor guide](CONTRIBUTING.md#english)
 
 ### Dal PDF alla prima carta
 
