@@ -425,7 +425,7 @@ export function clean(text) {
 
 function splitText(text) {
   const segments = new Intl.Segmenter('it', {granularity:'sentence'});
-  return clean(text).split(/\n\s*\n|\n(?=[•▪])/u).flatMap(block => {
+ return clean(text).split(/\n\s*\n|\n(?=[ \t]*[•▪])/u).flatMap(block => {
     const sentences = [];
     for (const {segment} of segments.segment(block.replace(/\s+/g,' '))) {
       const next = segment.trim();

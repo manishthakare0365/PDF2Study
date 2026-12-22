@@ -230,3 +230,37 @@ test('PDF library preserves caller buffers and returns portable page references'
   assert.deepEqual(result.cards.map(c=>c.page),[1,2]);
   assert.deepEqual(result,JSON.parse(JSON.stringify(result)));
 });
+
+test('indented bullets stay separate and preserve page references', () => {
+  for (const bullet of ['•', '▪']) {
+    for (const indent of ['  ', '\t']) {
+      const first = `${bullet} La fotosintesi produce ossigeno`;
+      const second = `${bullet} Il nucleo contiene cromosomi`;
+      const text = `${first}\n${indent}${second}`;
+
+      const {summary, cards} = study([{page:7, text}]);
+
+      assert.deepEqual(
+        summary.map(s => [s.text, s.page]),
+        [[first, 7], [second, 7]]
+      );
+
+      assert.deepEqual(
+        new Set(cards.map(c => c.text)),
+        new Set([first, second])
+      );
+
+      assert.ok(cards.every(c => c.page === 7));
+    }
+  }
+});
+
+test('ordinary wrapped prose stays together', () => {
+  const text = 'La fotosintesi produce\n  ossigeno nelle piante';
+  const {summary} = study([{page:3, text}]);
+
+  assert.deepEqual(
+    summary.map(s => [s.text, s.page]),
+    [['La fotosintesi produce ossigeno nelle piante', 3]]
+  );
+});
