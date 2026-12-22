@@ -406,10 +406,15 @@ PDF.js by Mozilla Foundation
 const ignored = new Set(`anche ancora aveva avere abbiamo alla alle allo agli altra altri altro alcune alcuni caso come cosa così dalla dalle dallo dagli degli della delle dello dove dopo durante erano essere esso essa esse essi fare fatto fino forma hanno loro nelle nella nello negli ogni oltre parte perché possono prima primo quale quali quando quanto queste questi questa questo quella quello quindi senza sempre solo sono sotto sopra spesso stati stato sulla sulle sullo sugli tale tutti tutte viene vengono molto più mentre modo detto cioè così tramite attraverso circa esempio detta maggior infatti stesso stessa proprio secondo dell nell sull dall degli dalla senza tramite varie molti molte possibile
 about after also been before being between both called could each first from have into more most often only other over same some such than that their them then there these they this through under used were what when where which while will with would`.split(/\s+/));
 
+const wordPattern = /\p{L}[\p{L}\p{M}]{2,}/gu;
+// Common Italian words and references can also be capitalized in notes.
+const shortWords = new Set('art cap che chi con cui dai dal dei del due era fig fra gli hai nei nel non pag per poi sia sul tra tre una uno via'.split(' '));
+
 function tokens(sentence) {
-  return [...sentence.matchAll(/\p{L}[\p{L}\p{M}]{3,}/gu)]
-    .map(m => ({word:m[0], key:m[0].toLowerCase(), index:m.index}))
-    .filter(t => !ignored.has(t.key));
+  return [...sentence.matchAll(wordPattern)]
+    .map(m => ({word:m[0], key:m[0].toLowerCase()}))
+    .filter(({word,key}) => !ignored.has(key) && (word.length>=4 ||
+      (/^[A-Z]{3}$/.test(word) && !/^[IVXLCDM]+$/.test(word) && !shortWords.has(key))));
 }
 
 export function clean(text) {
@@ -545,14 +550,14 @@ export function study(pages, limit=6) {
   for (const s of [...summary,...ranked]) {
     if (cards.length >= 16) break;
     if (cards.some(c=>c.id === s.id)) continue;
-    const term = s.terms.filter(t=>!used.has(t.key))
-      .sort((a,b)=>weight(b.key)-weight(a.key))[0];
+    const candidates = s.terms.filter(t=>!used.has(t.key))
+      .sort((a,b)=>weight(b.key)-weight(a.key));
+    // The length bonus otherwise favors ordinary words over short acronyms.
+    const term = candidates.find(t=>t.word.length===3) ?? candidates[0];
     if (!term) continue;
     used.add(term.key);
-    let prompt = s.text;
-    for (const t of s.terms.filter(t=>t.key===term.key).reverse()) {
-      prompt = prompt.slice(0,t.index)+'______'+prompt.slice(t.index+t.word.length);
-    }
+    // A lowercase repetition may not have qualified as a term on its own.
+    const prompt = s.text.replace(wordPattern, word=>word.toLowerCase()===term.key?'______':word);
     cards.push({...s, prompt, answer:term.word, key:term.key});
   }
   const quiz = [];

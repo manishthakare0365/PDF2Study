@@ -101,6 +101,26 @@ test('all occurrences of an answer are hidden',()=>{
   assert.equal(cards[0].prompt,'______ e ______ sono parole uguali.');
   assert.equal(quiz.length,0);
 });
+test('short uppercase terms retain their spelling on cloze cards',()=>{
+  const text = 'Il DNA contiene informazioni genetiche. Lo schema indica RNA in verde. La tabella riporta ATP in rosso.';
+  const {cards} = study([{page:3,text}]);
+  assert.deepEqual(cards.map(c=>c.answer),['DNA','RNA','ATP']);
+  assert.equal(cards[0].prompt,'Il ______ contiene informazioni genetiche.');
+});
+test('an acronym hides every spelling of the same word but not longer words',()=>{
+  const text = 'La voce gps indica GPS e viene ripetuta come GPS nel file GPSdata.';
+  const [card] = study([{page:1,text}]).cards;
+  assert.equal(card.answer,'GPS');
+  assert.equal(card.prompt,'La voce ______ indica ______ e viene ripetuta come ______ nel file GPSdata.');
+});
+test('short Italian words and Roman chapter numbers stay out of the vocabulary',()=>{
+  const text = 'Nel cap. XII la mappa del lago mostra una piccola isola.';
+  const [card] = study([{page:1,text}]).cards;
+  assert.deepEqual([...card.keys],['mappa','lago','mostra','piccola','isola']);
+  assert.equal(card.answer,'piccola');
+  const [ordinary] = study([{page:1,text:'La VIA CHE segue NON passa PER la piazza.'}]).cards;
+  assert.ok([...ordinary.keys].every(key=>key.length>=4));
+});
 test('map associates only words found together in a sentence',()=>{
   for (const item of study(pages).map) {
     assert.ok(item.related.length);
