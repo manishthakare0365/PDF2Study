@@ -252,3 +252,19 @@ test('review can restore all excluded cards without losing edits or bypassing va
   }
 });
 
+
+test('quiz preserves uppercase acronyms and scoring',()=>{
+  get('notes').value='Il DNA contiene informazioni genetiche. La cellula produce energia chimica.';
+  get('start').onclick();
+  select(2);
+
+  const choices = find(n=>n.className==='choices').children;
+  const dna = choices.find(n=>n.textContent==='DNA');
+  assert.ok(dna);
+  dna.onclick();
+
+  const result = find(n=>n.className==='good');
+  assert.equal(result.textContent,'DNA');
+  assert.equal(result['aria-label'],'DNA. La tua risposta \u00e8 corretta');
+  assert.equal(find(n=>n.className==='answer').textContent,'Esatto!');
+});

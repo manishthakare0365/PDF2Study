@@ -998,7 +998,8 @@ function practice() {
   if (quiz) {
     const box = element('div',undefined,'choices');
     for (const word of item.choices) {
-      const choice = button(word,()=>{s.guess=word;render('.answer');});
+      const display = word.length===3 ? word.toUpperCase() : word;
+      const choice = button(display,()=>{s.guess=word;render('.answer');});
       if (s.guess) {
         choice.disabled = true;
         const selected = word===s.guess;
@@ -1010,7 +1011,7 @@ function practice() {
             ? correct ? 'La tua risposta è corretta' : 'La tua risposta è errata'
             : 'Risposta corretta';
           choice.append(element('span',cue,'choice-cue'));
-          choice.setAttribute('aria-label',`${word}. ${cue}`);
+          choice.setAttribute('aria-label',`${display}. ${cue}`);
         }
       }
       box.append(choice);
