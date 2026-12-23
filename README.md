@@ -1,12 +1,22 @@
 # PDF2Study
 
-**Turn a PDF into flashcards you can check against the original page.** Open a single HTML file, try a sample lesson and export the cards you want to keep. No account or document upload required.
+[![Checks](https://github.com/uhfra/PDF2Study/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/uhfra/PDF2Study/actions/workflows/checks.yml) · [MIT license](LICENSE) · [Guida italiana](#italiano) · [JavaScript API](INTEGRATION.md)
 
-[**Try the English editor**](https://pdf2study.fitpier2.chatgpt.site/#review) · [**Download offline**](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html) · [Guida italiana](#italiano) · [JavaScript API](INTEGRATION.md) · [MIT](LICENSE)
+**Turn a PDF into editable flashcards, then check each answer against the original page.** Your files stay on your device. No account, API key or upload required.
 
-![Example from page 5. Chlorophyll absorbs sunlight inside a blank. The answer is chloroplasts.](docs/example.svg)
+[**Try the English editor →**](https://pdf2study.fitpier2.chatgpt.site/#review)　·　[**Download the offline app**](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html)　·　[**Contribute**](#make-your-first-contribution)
 
-The full study app is in Italian. The English demo opens with editable sample cards. Try changing an answer, excluding a card and downloading the TSV. Scanned pages need OCR first.
+[![Page 1 of the sample PDF becomes a fill-in-the-blank card. The answer is chloroplasts. Open the interactive demo.](docs/example.svg)](https://pdf2study.fitpier2.chatgpt.site/#review)
+
+### Try it with two pages of biology
+
+1. Open the [English demo](https://pdf2study.fitpier2.chatgpt.site/#review). Four cards are ready to edit. To try the import yourself, download [leaves.pdf](examples/leaves.pdf) and select **Choose another PDF**.
+2. On the card about stomata, change the front to “What do stomata do?” and the back to “Regulate gas exchange in leaves.” Check the source on page 2.
+3. Exclude one card and choose **Download TSV**. You should get three rows. [Compare with the four original cards](examples/leaves.tsv). Choose JSON to keep the source passages too.
+
+The full study app is in Italian. It also offers quizzes, summaries, concept maps and oral practice. Use PDFs with selectable text. Scans need OCR first.
+
+If the offline editor helps you study, **star this repository** to find it again. [Report an extraction problem](https://github.com/uhfra/PDF2Study/issues/new?template=problema.md) with an invented example instead of sharing private notes.
 
 ## Make your first contribution
 
