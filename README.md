@@ -12,11 +12,14 @@ The full study app is in Italian. The English demo opens with editable sample ca
 
 [Browse beginner issues](https://github.com/uhfra/PDF2Study/contribute) · [All help wanted](https://github.com/uhfra/PDF2Study/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22) · [Setup and tests](CONTRIBUTING.md#english)
 
-| Interested in | Try this locally | Start here |
+Pick one small change. Comment on the issue before coding so two people don't end up doing the same work.
+
+| If you know… | Try this first | Where to start |
 | --- | --- | --- |
-| Text processing | Paste a list with indented bullets and compare the extracted passages | [Sentence tests](tests/study.test.mjs) |
-| Accessibility | Review the sample deck using only Tab, Shift+Tab, Space and Enter | [Review editor](src/editor.mjs) |
-| Learning tools | Import a sample TSV into Anki and compare the front, back and page | [Export code](src/deck.mjs) |
+| JavaScript | [#34 · Give empty PDFs a specific error](https://github.com/uhfra/PDF2Study/issues/34) | Choose a zero-byte PDF in the English editor. Compare it with a file over 20 MB. See [app.mjs](src/app.mjs). |
+| Text formatting | [#17 · Cite pages in exported concept maps](https://github.com/uhfra/PDF2Study/issues/17) | Export notes from a two-page sample. Compare the summary and MAPPA sections in the TXT file. See `saveNotes()` in [app.mjs](src/app.mjs). |
+| Anki Desktop | [#31 · Write an import walkthrough](https://github.com/uhfra/PDF2Study/issues/31) | Exclude one sample card, export TSV and check the card count after import. No JavaScript required. |
+| iOS accessibility | [#39 · Test with VoiceOver](https://github.com/uhfra/PDF2Study/issues/39) | Try editing a card without looking at the screen. Report the first confusing step in the issue. No code required. |
 
 Check the latest comments before starting. If you get stuck, share a small invented example in the issue. Italian and English are both welcome.
 
