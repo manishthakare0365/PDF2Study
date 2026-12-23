@@ -230,6 +230,39 @@ test('PDF library preserves caller buffers and returns portable page references'
   assert.deepEqual(result.cards.map(c=>c.page),[1,2]);
   assert.deepEqual(result,JSON.parse(JSON.stringify(result)));
 });
+test('repairs soft hyphens across LF and CRLF line breaks', () => {
+  for (const newline of ['\n', '\r\n']) {
+    const text = `Le piante producono ossi\u00ad${newline}geno durante la fotosintesi.`;
+    const {summary} = study([{page: 7, text}]);
+
+    assert.deepEqual(
+      summary.map(s => [s.text, s.page]),
+      [['Le piante producono ossigeno durante la fotosintesi.', 7]]
+    );
+  }
+});
+
+test('removes inline soft hyphens', () => {
+  const text = 'Le piante producono ossi\u00adgeno durante la fotosintesi.';
+  const {summary} = study([{page: 3, text}]);
+
+  assert.equal(
+    summary[0].text,
+    'Le piante producono ossigeno durante la fotosintesi.'
+  );
+});
+
+test('preserves ordinary spaces and paragraph boundaries', () => {
+  for (const separator of [' ', '\n\n', '\r\n\r\n']) {
+    const text = `Le piante producono ossi\u00ad${separator}geno durante la fotosintesi.`;
+    const {summary} = study([{page: 4, text}]);
+
+    assert.equal(
+      summary.map(s => s.text).join(' '),
+      'Le piante producono ossi geno durante la fotosintesi.'
+    );
+  }
+});
 
 test('indented bullets stay separate and preserve page references', () => {
   for (const bullet of ['•', '▪']) {
