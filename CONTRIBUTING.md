@@ -28,6 +28,29 @@ Pick an issue that fits your interests. Read the latest comments and check for a
 | PDF reading order and sentence boundaries | `src/study.mjs` | `node --test tests/study.test.mjs` |
 | JSON, TSV and command line | `src/deck.mjs`, `examples/flashcards.mjs` | `node --test tests/deck.test.mjs` |
 
+### First test in a fresh clone
+
+With Node.js 22.13+ you can run the flashcard review tests before installing anything else. From the repository root, run
+
+```sh
+node --test tests/review.test.mjs
+```
+
+These tests use a mock PDF reader. No personal documents or API keys are needed. To try your own input, paste this in a terminal in the same folder.
+
+```sh
+node --input-type=module -e "
+import {reviewCards} from 'pdf2study/review'
+const deck = reviewCards([{prompt:'Capital of Italy?', answer:'Rome'}])
+deck.update(0, {answer: ' '})
+console.log(deck.invalidIndex)
+deck.reset(0)
+console.log(deck.result()[0].back)
+"
+```
+
+You should see `0` (the first card is incomplete), then `Rome`. Replace the space with `String.fromCodePoint(0x200B)` to explore [the invisible answer case](https://github.com/uhfra/PDF2Study/issues/41). If you are new to pull requests, push your test to a branch on your fork and open a draft against `uhfra/PDF2Study:main`. Include the command, expected result and actual result so someone else can reproduce it.
+
 ### Run locally
 
 Fork the repository and clone your fork. With Node.js 22.13 or newer, run these commands from the project root.
