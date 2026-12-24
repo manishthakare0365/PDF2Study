@@ -1,4 +1,4 @@
-import {reviewCards} from './review.mjs';
+import {cleanText,reviewCards} from './review.mjs';
 import {toTsv} from './deck.mjs';
 
 export function downloadText(name,data,mime='text/plain') {
@@ -76,7 +76,7 @@ export function editor(root,cards,en=false) {
       area.setAttribute('aria-label',title+' '+(index+1));
       area.oninput=()=>{
         review.update(index,{[key]:area.value});
-        area.setAttribute('aria-invalid',String(!area.value.trim()));
+        area.setAttribute('aria-invalid',String(!cleanText(area.value)));
         refresh();
       };
       field.append(area);

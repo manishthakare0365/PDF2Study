@@ -56,3 +56,22 @@ test('the browser adapter accepts a host PDF.js instance and leaves bytes intact
   assert.equal(deck.cards[0].page,1);
   assert.equal(done,true);
 });
+test('blank answers or prompts containing U+200B are rejected unless excluded, while meaningful text stays intact',()=>{
+  const review=reviewCards(source);
+  review.update(0,{answer:' \u200B \t\u200B '});
+  assert.equal(review.invalidIndex,0);
+  assert.throws(()=>review.result(),/Empty/);
+  review.update(0,{include:false});
+  assert.equal(review.invalidIndex,-1);
+
+  review.update(1,{prompt:'\u200B\n\u200B'});
+  assert.equal(review.invalidIndex,1);
+  assert.throws(()=>review.result(),/Empty/);
+
+  const emoji='👨\u200D👩\u200D👧';
+  review.update(1,{prompt:` \u200BWhat is ${emoji}?\u200B `,answer:'Family\u200Bunit'});
+  assert.equal(review.invalidIndex,-1);
+  assert.deepEqual(review.result().map(({front,back})=>({front,back})),[
+    {front:`What is ${emoji}?`,back:'Family\u200Bunit'}
+  ]);
+});
