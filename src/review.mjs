@@ -9,6 +9,8 @@ export async function previewPdf(pdfjs,bytes,{onProgress,summarySize=6}={}) {
   return createDeck(pages,{summarySize});
 }
 
+export const cleanText=s=>s.replace(/^[\s\u200B]+|[\s\u200B]+$/g,'');
+
 export function reviewCards(cards) {
   const originals=cards.map(({prompt,answer,page,text})=>({prompt,answer,page,text}));
   const drafts=originals.map(c=>({...c,include:true}));
@@ -30,11 +32,11 @@ export function reviewCards(cards) {
   function reset(index) {
     Object.assign(at(index),originals[index],{include:true});
   }
-  const invalid=c=>c.include && (!c.prompt.trim()||!c.answer.trim());
+  const invalid=c=>c.include && (!cleanText(c.prompt)||!cleanText(c.answer));
   function result() {
     if (drafts.some(invalid)) throw new Error('Empty front or back');
     return drafts.filter(c=>c.include).map(c=>({
-      front:c.prompt.trim(),back:c.answer.trim(),page:c.page,source:c.text
+      front:cleanText(c.prompt),back:cleanText(c.answer),page:c.page,source:c.text
     }));
   }
   return {
