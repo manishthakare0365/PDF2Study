@@ -25,9 +25,10 @@ export function editor(root,cards,en=false) {
   count.setAttribute('role','status');
   const json=el('button','','JSON');
   const tsv=el('button','primary',msg('Scarica TSV','Download TSV'));
+  const jump=el('button','',msg('Vai al campo vuoto','Go to empty field'));
   const actions=el('div','review-actions');
   const bar=el('div','row review-bar');
-  actions.append(json,tsv);
+  actions.append(jump,json,tsv);
   bar.append(count,actions);
   const help=el('p','hint',msg(
     'Modifica le carte da esportare. TSV contiene fronte e retro, JSON include anche la fonte. Il ripasso originale rimane invariato.',
@@ -44,8 +45,16 @@ export function editor(root,cards,en=false) {
     count.textContent=missing>=0 ? msg('Completa la carta ','Complete card ')+(missing+1)
       : review.count+' / '+cards.length+msg(' selezionate',' selected');
     count.className=missing>=0?'error':'';
+    jump.hidden=missing<0;
     tsv.disabled=json.disabled=!review.count||missing>=0;
     empty.hidden=review.count>0||cards.length===0;
+  };
+  jump.onclick=()=>{
+    const missing=review.invalidIndex;
+    if (missing<0) return;
+    const {front,back}=selections[missing];
+    const target=cleanText(front.value)?back:front;
+    target.focus();
   };
   selectAll.onclick=()=>{
     for (const {include,sync} of selections) { include.checked=true; sync(); }
@@ -93,7 +102,7 @@ export function editor(root,cards,en=false) {
       refresh();
     };
     include.onchange=sync;
-    selections.push({include,sync});
+    selections.push({include,sync,front,back});
     restore.onclick=()=>{
       review.reset(index);
       include.checked=true;

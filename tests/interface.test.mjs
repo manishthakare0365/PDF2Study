@@ -251,7 +251,40 @@ test('review can restore all excluded cards without losing edits or bypassing va
     assert.ok(downloads.every(button=>!button.disabled));
   }
 });
+for (const [en,label] of [[false,'Vai al campo vuoto'],[true,'Go to empty field']]) {
+  test(`review jumps to the first incomplete included field (${en?'English':'Italian'})`,()=>{
+    const root=new NodeDouble('div');
+    const cards=Array.from({length:3},(_,index)=>({
+      prompt:'Question '+index,answer:'Answer '+index,page:index+1,text:'Source '+index
+    }));
+    editor(root,cards,en);
+    const boxes=root.all().filter(n=>n.tag==='input');
+    const fields=root.all().filter(n=>n.tag==='textarea');
+    const jump=root.all().find(n=>n.tag==='button' && n.textContent===label);
+    assert.ok(jump);
+    assert.equal(jump.hidden,true);
 
+    fields[0].value=''; fields[0].oninput();
+    boxes[0].checked=false; boxes[0].onchange();
+    assert.equal(jump.hidden,true);
+
+    fields[3].value=' \t '; fields[3].oninput();
+    fields[4].value='\u200B'; fields[4].oninput();
+    fields[5].value=''; fields[5].oninput();
+    assert.equal(jump.hidden,false);
+    jump.onclick();
+    assert.equal(focused,fields[3]);
+
+    fields[3].value='Answer two'; fields[3].oninput();
+    jump.onclick();
+    assert.equal(focused,fields[4]);
+    fields[4].value='Question three'; fields[4].oninput();
+    jump.onclick();
+    assert.equal(focused,fields[5]);
+    fields[5].value='Answer three'; fields[5].oninput();
+    assert.equal(jump.hidden,true);
+  });
+}
 
 test('quiz preserves uppercase acronyms and scoring',()=>{
   get('notes').value='Il DNA contiene informazioni genetiche. La cellula produce energia chimica.';
