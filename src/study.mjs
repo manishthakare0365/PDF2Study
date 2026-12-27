@@ -30,8 +30,11 @@ function splitText(text) {
       const last = sentences.at(-1);
       // ICU can split after an abbreviated title or before a Roman chapter number.
       const title = last && /(?:^|[^\p{L}\p{M}])(?:prof|dott)\.$/iu.test(last) && /^\p{Lu}[\p{L}\p{M}]/u.test(next);
+      const englishTitle = last && /(?:^|[^\p{L}\p{M}])dr\.$/iu.test(last) &&
+        /^\p{Lu}[\p{L}\p{M}]/u.test(next) &&
+        !/^(?:The|This|That|These|Those|They|He|She|It|We|An|However|Meanwhile)\b/u.test(next);
       const chapter = last && /(?:^|[^\p{L}\p{M}])cap\.$/iu.test(last) && /^[IVXLCDM]+(?![\p{L}\p{M}\p{N}])/u.test(next);
-      if (title || chapter) {
+      if (title || englishTitle || chapter) {
         sentences[sentences.length-1] = last+' '+next;
       } else if (next) {
         sentences.push(next);

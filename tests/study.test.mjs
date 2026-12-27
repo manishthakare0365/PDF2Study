@@ -297,3 +297,38 @@ test('ordinary wrapped prose stays together', () => {
     [['La fotosintesi produce ossigeno nelle piante', 3]]
   );
 });
+
+test('English Dr. title keeps the surname in summaries and cards',()=>{
+  const first = 'The research team consulted Dr. Rivera about the new telescope.';
+  const second = 'The astronomers recorded their observations during the evening.';
+  const {summary,cards} = study([{page:3,text:first+' '+second}]);
+
+  assert.deepEqual(summary.map(s=>s.text),[first,second]);
+  assert.ok(cards.some(c=>c.text===first && c.page===3));
+  assert.ok(cards.some(c=>c.text===second && c.page===3));
+});
+
+test('English Dr. title does not merge across paragraphs or pages',()=>{
+  const first = 'The research team consulted Dr.';
+  const second = 'Rivera described the telescope observations during the meeting.';
+
+  const paragraph = study([{page:2,text:first+'\n\n'+second}]);
+  assert.deepEqual(paragraph.summary.map(s=>s.text),[first,second]);
+
+  const separate = study([
+    {page:2,text:first},
+    {page:3,text:second}
+  ]);
+  assert.deepEqual(
+    separate.summary.map(s=>[s.page,s.text]),
+    [[2,first],[3,second]]
+  );
+});
+
+test('Dr. does not merge with an ordinary following sentence',()=>{
+  const first = 'The report was signed by Dr.';
+  const second = 'The researchers published their complete findings yesterday.';
+
+  const {summary} = study([{page:4,text:first+' '+second}]);
+  assert.deepEqual(summary.map(s=>s.text),[first,second]);
+});
