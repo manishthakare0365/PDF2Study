@@ -30,7 +30,7 @@ Pick an issue that fits your interests. Read the latest comments and check for a
 
 ### Explore the examples
 
-[Open three interactive cases](https://pdf2study.fitpier2.chatgpt.site/try.html) or serve the current checkout from its root with `python3 -m http.server 8000 --bind 127.0.0.1` and visit [the local page](http://127.0.0.1:8000/try.html). The local version imports the source modules directly. After editing a module, reload and compare the result with the published snapshot. Add a regression test for the case you fixed.
+[Open five interactive cases](https://pdf2study.fitpier2.chatgpt.site/try.html) or serve the current checkout from its root with `python3 -m http.server 8000 --bind 127.0.0.1` and visit [the local page](http://127.0.0.1:8000/try.html). The local version imports the source modules directly. After editing a module, reload and compare the result with the published snapshot. Add a regression test for the case you fixed.
 
 ### First test in a fresh clone
 

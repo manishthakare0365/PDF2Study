@@ -4,7 +4,7 @@
 
 **Turn a PDF into editable flashcards, then check each answer against the original page.** Your files stay on your device. No account, API key or upload required.
 
-[**Try the English editor →**](https://pdf2study.fitpier2.chatgpt.site/#review)　·　[**Download the offline app**](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html)　·　[**Try 3 bugs in your browser**](https://pdf2study.fitpier2.chatgpt.site/try.html)
+[**Try the English editor →**](https://pdf2study.fitpier2.chatgpt.site/#review)　·　[**Download the offline app**](https://github.com/uhfra/PDF2Study/raw/refs/heads/main/dist/PDF2Study.html)　·　[**Try 5 bugs in your browser**](https://pdf2study.fitpier2.chatgpt.site/try.html)
 
 [![Page 1 of the sample PDF becomes a fill-in-the-blank card. The answer is chloroplasts. Open the interactive demo.](docs/example.svg)](https://pdf2study.fitpier2.chatgpt.site/#review)
 
@@ -20,16 +20,16 @@ If the offline editor helps you study, **star this repository** to find it again
 
 ## Make your first contribution
 
-[Browse beginner issues](https://github.com/uhfra/PDF2Study/contribute) · [All help wanted](https://github.com/uhfra/PDF2Study/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22) · [Setup and tests](CONTRIBUTING.md#english)
+[Find unclaimed beginner issues](https://github.com/uhfra/PDF2Study/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+comments%3A0+label%3A%22good+first+issue%22) · [All help wanted](https://github.com/uhfra/PDF2Study/issues?q=is%3Aopen+is%3Aissue+label%3A%22help+wanted%22) · [Setup and tests](CONTRIBUTING.md#english)
 
 [**Run a failing example in your browser →**](https://pdf2study.fitpier2.chatgpt.site/try.html) No setup needed. The examples use a fixed snapshot so you can compare them with the current code. Follow the issue link to check if a fix is already in progress.
 
 | Area | Try this | Where to start |
 | --- | --- | --- |
-| Sentence splitting | [Dr. Rivera becomes two cards](https://pdf2study.fitpier2.chatgpt.site/try.html#45) | [#45](https://github.com/uhfra/PDF2Study/issues/45) · `splitText` in [study.mjs](src/study.mjs) |
+| PDF text | [Fix a split word](https://pdf2study.fitpier2.chatgpt.site/try.html#52) | [#52](https://github.com/uhfra/PDF2Study/issues/52) · `clean` in [study.mjs](src/study.mjs) |
 | Duplicate passages | [Remove a bullet and compare](https://pdf2study.fitpier2.chatgpt.site/try.html#46) | [#46](https://github.com/uhfra/PDF2Study/issues/46) · `statementKey` in [study.mjs](src/study.mjs) |
-| TSV export | [Clear the answer and count rows](https://pdf2study.fitpier2.chatgpt.site/try.html#47) | [#47](https://github.com/uhfra/PDF2Study/issues/47) · `toTsv` in [deck.mjs](src/deck.mjs) |
-| Accessibility | [Edit a sample card](https://pdf2study.fitpier2.chatgpt.site/#review) | [#48](https://github.com/uhfra/PDF2Study/issues/48) · Reduce repeated status updates in [editor.mjs](src/editor.mjs) |
+| Concept maps | [Spot a lowercase acronym](https://pdf2study.fitpier2.chatgpt.site/try.html#53) | [#53](https://github.com/uhfra/PDF2Study/issues/53) · `mapView` and `saveNotes` in [app.mjs](src/app.mjs) |
+| Error messages | [Explore the English editor](https://pdf2study.fitpier2.chatgpt.site/#review) | [#54](https://github.com/uhfra/PDF2Study/issues/54) · Explain why password-protected PDFs cannot be read. Use a mock reader. |
 | Anki Desktop | [Write a short import guide](https://github.com/uhfra/PDF2Study/issues/31) | Exclude one sample card and verify the imported count. No JavaScript required. |
 
 Check the latest comments before starting. If you get stuck, share a small invented example in the issue. Italian and English are both welcome.
