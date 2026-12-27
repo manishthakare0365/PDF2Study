@@ -26,6 +26,7 @@ export function createDeck(input, {summarySize=6}={}) {
 
 // Two plain-text columns for flashcard import. Keep HTML interpretation off.
 export function toTsv(deck) {
+  if (deck.cards.length === 0) return '';
   function field(value) {
     const text = value.replace(/[\t\r\n]+/g,' ').trim();
     // Protect spreadsheet users and keep leading # from being read as a comment.
