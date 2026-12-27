@@ -8,6 +8,19 @@ const source=createDeck([
   {page:7,text:'Oxygen escapes through tiny pores in leaves.'}
 ]).cards;
 
+test('draft changes include both text fields and clear when the original is restored',()=>{
+  const review=reviewCards(source);
+  assert.equal(review.hasChanges,false);
+  review.update(0,{prompt:'Edited prompt'});
+  assert.equal(review.hasChanges,true);
+  review.update(0,{prompt:source[0].prompt});
+  assert.equal(review.hasChanges,false);
+  review.update(1,{answer:'Edited answer'});
+  assert.equal(review.hasChanges,true);
+  review.reset(1);
+  assert.equal(review.hasChanges,false);
+});
+
 test('review edits never alter the source, page or input deck',()=>{
   const deck=structuredClone(source);
   const review=reviewCards(deck);
