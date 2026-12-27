@@ -286,6 +286,51 @@ for (const [en,label] of [[false,'Vai al campo vuoto'],[true,'Go to empty field'
   });
 }
 
+for (const [en,selected,incomplete] of [
+  [false,'2 / 2 selezionate','Completa la carta 2'],
+  [true,'2 / 2 selected','Complete card 2']
+]) {
+  test(`review only updates the live status when its text changes (${en?'English':'Italian'})`,()=>{
+    const root=new NodeDouble('div');
+    editor(root,[
+      {prompt:'First question',answer:'First answer'},
+      {prompt:'Second question',answer:'Second answer'}
+    ],en);
+    const count=root.all().find(n=>n.tag==='strong' && n.role==='status');
+    const answer=root.all().filter(n=>n.tag==='textarea')[3];
+    const include=root.all().filter(n=>n.tag==='input')[1];
+    const jump=root.all().find(n=>n.textContent===(en?'Go to empty field':'Vai al campo vuoto'));
+    const json=root.all().find(n=>n.textContent==='JSON');
+    assert.equal(count.textContent,selected);
+    let text=count.textContent;
+    const writes=[];
+    Object.defineProperty(count,'textContent',{
+      get:()=>text,
+      set:value=>{text=value; writes.push(value);}
+    });
+    const edit=value=>{answer.value=value; answer.oninput();};
+
+    edit('Edited answer');
+    assert.deepEqual(writes,[]);
+    edit('');
+    edit(' ');
+    assert.deepEqual(writes,[incomplete]);
+    assert.equal(json.disabled,true);
+    assert.equal(jump.hidden,false);
+    jump.onclick();
+    assert.equal(focused,answer);
+
+    edit('Fixed answer');
+    assert.deepEqual(writes,[incomplete,selected]);
+    assert.equal(json.disabled,false);
+    assert.equal(jump.hidden,true);
+
+    include.checked=false;
+    include.onchange();
+    assert.deepEqual(writes,[incomplete,selected,en?'1 / 2 selected':'1 / 2 selezionate']);
+  });
+}
+
 test('quiz preserves uppercase acronyms and scoring',()=>{
   get('notes').value='Il DNA contiene informazioni genetiche. La cellula produce energia chimica.';
   get('start').onclick();

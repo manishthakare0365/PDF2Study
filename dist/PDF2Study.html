@@ -747,8 +747,9 @@ export function editor(root,cards,en=false) {
   root.replaceChildren(bar,help,empty);
   const refresh=()=>{
     const missing=review.invalidIndex;
-    count.textContent=missing>=0 ? msg('Completa la carta ','Complete card ')+(missing+1)
+    const statusText=missing>=0 ? msg('Completa la carta ','Complete card ')+(missing+1)
       : review.count+' / '+cards.length+msg(' selezionate',' selected');
+    if (count.textContent!==statusText) count.textContent=statusText;
     count.className=missing>=0?'error':'';
     jump.hidden=missing<0;
     tsv.disabled=json.disabled=!review.count||missing>=0;
