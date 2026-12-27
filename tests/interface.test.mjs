@@ -15,6 +15,9 @@ class NodeDouble {
   setAttribute(name,value) {this[name] = value;}
   focus() {focused = this;}
   querySelector(selector) {return this.all().find(n=>selector===n.tag || selector==='.'+n.className);}
+  querySelectorAll(tag) {return this.all().filter(n=>n.tag===tag);}
+  click() {}
+  remove() {}
   all() {return [this,...this.children.flatMap(n=>n.all())];}
 }
 const markup = readFileSync('src/index.html','utf8');
@@ -29,6 +32,37 @@ const {editor}=await import('../src/editor.mjs');
 const find = predicate=>get('work').all().find(predicate);
 const action = label=>find(n=>n.textContent===label).onclick();
 const select = i=>get('modes').children[i].onclick();
+
+test('concept map notes export identifies PDF pages and pasted notes',async t=>{
+  globalThis.loadReader=()=>import('pdfjs-dist/legacy/build/pdf.mjs');
+  document.body=new NodeDouble('body');
+  t.after(()=>{delete globalThis.loadReader; delete document.body;});
+  let download;
+  t.mock.method(URL,'createObjectURL',blob=>{download=blob; return 'blob:notes';});
+  const mapLines=async()=>{
+    get('save').onclick();
+    const notes=await download.text();
+    const map=notes.split('\nMAPPA\n')[1];
+    assert.ok(map);
+    return map.split('\n');
+  };
+
+  const pdf=new File([readFileSync('examples/leaves.pdf')],'leaves.pdf',{type:'application/pdf'});
+  get('file').onchange({target:{files:[pdf],value:pdf.name}});
+  for (let attempt=0;attempt<100 && get('title').textContent!=='leaves';attempt++) {
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.equal(get('title').textContent,'leaves');
+  t.mock.method(globalThis,'setTimeout',()=>0);
+  const pdfLines=await mapLines();
+  assert.ok(pdfLines.every(line=>/ → .+ \(Pagina [12]\)$/.test(line)));
+  assert.ok(pdfLines.some(line=>line.endsWith('(Pagina 2)')));
+
+  get('notes').value='La fotosintesi produce glucosio nelle foglie. La clorofilla assorbe energia luminosa.';
+  get('start').onclick();
+  const pastedLines=await mapLines();
+  assert.ok(pastedLines.every(line=>/ → .+ \(Appunti\)$/.test(line)));
+});
 
 test('demo, study modes, quiz retry and reset',()=>{
   get('sample').onclick();
