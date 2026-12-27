@@ -2,10 +2,10 @@
 import {readPdf} from './study.mjs';
 import {createDeck} from './deck.mjs';
 
-export async function previewPdf(pdfjs,bytes,{onProgress,summarySize=6}={}) {
+export async function previewPdf(pdfjs,bytes,{onProgress,summarySize=6,pageRange}={}) {
   if (!(bytes instanceof Uint8Array)) throw new TypeError('Expected PDF bytes');
   if (bytes.byteLength>20000000) throw new RangeError('Maximum PDF size is 20 MB');
-  const pages=await readPdf(pdfjs,new Uint8Array(bytes),onProgress);
+  const pages=await readPdf(pdfjs,new Uint8Array(bytes),onProgress,pageRange);
   return createDeck(pages,{summarySize});
 }
 

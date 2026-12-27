@@ -175,10 +175,12 @@ test('shuffle preserves the original deck',()=>{
   assert.deepEqual(shuffle(deck).sort(),deck);
 });
 test('page limit rejects before reading and frees parser resources',async()=>{
-  let released = false;
-  const fake = {getDocument:()=>({promise:Promise.resolve({numPages:121}),destroy(){released=true;}})};
-  await assert.rejects(readPdf(fake,new Uint8Array()),/120 pagine/);
-  assert.equal(released,true);
+  for (const range of [undefined,{start:1,end:1}]) {
+    let released = false;
+    const fake = {getDocument:()=>({promise:Promise.resolve({numPages:121}),destroy(){released=true;}})};
+    await assert.rejects(readPdf(fake,new Uint8Array(),undefined,range),/120 pagine/);
+    assert.equal(released,true);
+  }
 });
 
 // Small self-contained ASCII PDF fixture. All offsets are byte lengths.
@@ -211,6 +213,25 @@ test('real two-page PDF extraction preserves page references',async()=>{
   assert.deepEqual(progress,[[1,2],[2,2]]);
   assert.deepEqual(result,lines.map((text,i)=>({text,page:i+1})));
   assert.equal(study(result).quiz.length,2);
+});
+test('PDF deck cites the original pages of an inclusive range and reports selection progress',async()=>{
+  const {createPdfDeck} = await import('pdf2study/pdf');
+  const lines = [
+    'Le radici assorbono acqua dal terreno.',
+    'Le foglie contengono clorofilla e altri pigmenti.',
+    'I fiori attirano insetti impollinatori.'
+  ];
+  const progress = [];
+  const deck = await createPdfDeck(pdf(lines),{
+    pageRange:{start:2,end:3},
+    onProgress:(i,n)=>progress.push([i,n])
+  });
+  assert.deepEqual(deck.cards.map(c=>[c.page,c.text]),[[2,lines[1]],[3,lines[2]]]);
+  assert.deepEqual(progress,[[1,2],[2,2]]);
+});
+test('an empty selected page does not fall back to text outside the range',async()=>{
+  const bytes = pdf(['Le radici assorbono acqua dal terreno.','']);
+  await assert.rejects(readPdf(pdfjs,bytes,undefined,{start:2,end:2}),/OCR/);
 });
 test('real row-major PDF columns stay separate and retain their page number',async()=>{
   const fixtures = columnRuns.map(({str,transform})=>[str,transform[4],transform[5]]);
