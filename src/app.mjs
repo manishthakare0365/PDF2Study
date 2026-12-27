@@ -219,7 +219,7 @@ function render(focusSelector) {
 function saveNotes() {
   const lines=[$('title').textContent,'','SINTESI',...material.summary.map(s=>'['+source(s)+'] '+s.text),
     '','FLASHCARD',...material.cards.map(c=>c.prompt+'\n→ '+c.answer+' ('+source(c)+')\n'),
-    'MAPPA',...material.map.map(c=>c.answer+' → '+c.related.join(', '))];
+    'MAPPA',...material.map.map(c=>c.answer+' → '+c.related.join(', ')+' ('+source(c)+')')];
   downloadText('PDF2Study-appunti.txt',lines.join('\n'));
 }
 modes.forEach((label,i)=>$('modes').append(button(label,()=>choose(i))));
