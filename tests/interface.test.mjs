@@ -338,3 +338,72 @@ test('review rejects empty and oversized PDFs without losing edits, then accepts
   assert.equal(loads,1);
   assert.notEqual(root.querySelector('textarea'),draft);
 });
+
+test('review preserves changed drafts until a valid replacement is confirmed',async t=>{
+  const root=get('reviewRoot');
+  const status=get('reviewSource');
+  const upload=get('reviewUpload');
+  let fail=false;
+  globalThis.loadReader=async()=>({getDocument:()=>({
+    promise:fail ? Promise.reject(new Error('Unreadable PDF')) : Promise.resolve({
+      numPages:1,getPage:async()=>({
+        getTextContent:async()=>({items:[{str:'Chlorophyll absorbs sunlight inside chloroplasts. Oxygen escapes through tiny pores in leaves.',transform:[1,0,0,1,0,0]}]}),
+        cleanup(){}
+      })
+    }),
+    destroy(){}
+  })});
+  t.after(()=>{delete globalThis.loadReader;});
+  let allow=false;
+  const prompts=[];
+  window.confirm=message=>{prompts.push(message); return allow;};
+  t.after(()=>{delete window.confirm;});
+  const choose=async name=>{
+    const file={name,size:1,arrayBuffer:async()=>new ArrayBuffer(1)};
+    await get('reviewFile').onchange({target:{files:[file],value:name}});
+    assert.equal(upload.disabled,false);
+  };
+
+  await choose('first.pdf');
+  const draft=root.querySelector('textarea');
+  const original=draft.value;
+  const included=root.querySelector('input');
+  draft.value='Edited question';
+  draft.oninput();
+  included.checked=false;
+  included.onchange();
+
+  fail=true;
+  await choose('unreadable.pdf');
+  assert.match(status.textContent,/could not read/i);
+  assert.equal(prompts.length,0);
+  assert.equal(root.querySelector('textarea'),draft);
+  assert.equal(draft.value,'Edited question');
+  assert.equal(included.checked,false);
+
+  fail=false;
+  await choose('second.pdf');
+  assert.match(prompts[0],/discard/i);
+  assert.match(status.textContent,/cancel/i);
+  assert.equal(root.querySelector('textarea'),draft);
+  assert.equal(draft.value,'Edited question');
+  assert.equal(included.checked,false);
+  assert.equal(focused,upload);
+
+  const reset=root.all().find(node=>node['aria-label']==='Reset card 1');
+  reset.onclick();
+  assert.equal(draft.value,original);
+  assert.equal(included.checked,true);
+  await choose('second.pdf');
+  assert.equal(prompts.length,1);
+  assert.equal(status.textContent,'second.pdf');
+  const next=root.querySelector('input');
+  next.checked=false;
+  next.onchange();
+  allow=true;
+  await choose('third.pdf');
+  assert.equal(prompts.length,2);
+  assert.equal(status.textContent,'third.pdf');
+  assert.notEqual(root.querySelector('input'),next);
+  assert.equal(root.querySelector('input').checked,true);
+});

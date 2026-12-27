@@ -43,6 +43,12 @@ export function reviewCards(cards) {
     update,reset,result,
     get items(){return drafts.map(c=>({...c}));},
     get count(){return drafts.filter(c=>c.include).length;},
+    get hasChanges(){
+      return drafts.some(({prompt,answer,include},index)=>{
+        const original=originals[index];
+        return !include || prompt!==original.prompt || answer!==original.answer;
+      });
+    },
     get invalidIndex(){return drafts.findIndex(invalid);}
   };
 }

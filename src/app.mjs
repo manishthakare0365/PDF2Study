@@ -11,7 +11,7 @@ Durante la fase luminosa, la scissione dell’acqua libera ossigeno. La fase lum
 
 Gli stomi sono piccole aperture delle foglie che regolano gli scambi di gas. Quando gli stomi si chiudono, la pianta perde meno acqua ma assorbe meno anidride carbonica. La disponibilità di luce, acqua e anidride carbonica influenza la velocità della fotosintesi.`;
 
-let pages, material, mode, size, sessions, busy = false;
+let pages, material, mode, size, sessions, activeReview, busy = false;
 function element(tag, text, cls='') {
   const node = document.createElement(tag);
   node.className = cls;
@@ -53,6 +53,7 @@ function prepare(data,title) {
   material = study(data,size);
   pages = data;
   sessions = {};
+  activeReview = null;
   $('reviewRoot').replaceChildren();
   $('title').textContent = title;
   const empty = pages.filter(p=>!p.text).length;
@@ -230,7 +231,7 @@ $('start').onclick=()=>pasted($('notes').value,'I miei appunti');
 $('info').onclick=()=>$('about').showModal();
 $('save').onclick=saveNotes;
 $('reset').onclick=()=>{
-  pages=material=sessions=null;
+  pages=material=sessions=activeReview=null;
   $('reviewRoot').replaceChildren();
   work.replaceChildren();
   $('title').textContent=$('meta').textContent=$('notes').value='';
@@ -252,7 +253,7 @@ function openReview(cards,english=false) {
   $('reviewScreen').hidden=false;
   $('demoImport').hidden=$('apiHelp').hidden=!english;
   const container=$('reviewRoot');
-  if (english || !container.children.length) editor(container,cards,english);
+  if (english || !container.children.length) activeReview=editor(container,cards,english);
   window.scrollTo(0,0);
   $('reviewTitle').focus({preventScroll:true});
 }
@@ -276,18 +277,28 @@ $('reviewFile').onchange=async e=>{
     status.textContent='This PDF is empty. Choose another file. The previous cards are unchanged.';
     return;
   }
-  $('reviewUpload').disabled=true;
+  const uploadButton=$('reviewUpload');
+  uploadButton.disabled=true;
+  let replaced=false;
   try {
     status.textContent='Reading locally…';
     const pdfjs=await loadReader();
     const deck=await previewPdf(pdfjs,new Uint8Array(await file.arrayBuffer()),{
       onProgress:(i,n)=>status.textContent=`Reading page ${i} of ${n}`
     });
+    if (activeReview?.hasChanges && !window.confirm('Replace these flashcards and discard your unsaved edits?')) {
+      status.textContent='Import canceled. Your previous cards and edits are unchanged.';
+      return;
+    }
     openReview(deck.cards,true);
+    replaced=true;
     status.textContent=file.name;
   } catch {
     status.textContent='Could not read this file. Use up to 120 pages of selectable text. Previous cards are unchanged.';
-  } finally { $('reviewUpload').disabled=false; }
+  } finally {
+    uploadButton.disabled=false;
+    if (!replaced) uploadButton.focus();
+  }
 };
 
 if (window.location?.hash==='#review') {
