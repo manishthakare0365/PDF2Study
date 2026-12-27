@@ -486,3 +486,55 @@ test('review preserves changed drafts until a valid replacement is confirmed',as
   assert.notEqual(root.querySelector('input'),next);
   assert.equal(root.querySelector('input').checked,true);
 });
+
+test('review explains password-protected PDFs, preserves drafts, and allows retry',async t=>{
+  const root=get('reviewRoot');
+  const status=get('reviewSource');
+  const upload=get('reviewUpload');
+  let mode='ok';
+  globalThis.loadReader=async()=>({getDocument:()=>({
+    promise:mode==='password'
+      ? Promise.reject(Object.assign(new Error('No password given'),{name:'PasswordException'}))
+      : mode==='other'
+        ? Promise.reject(new Error('Corrupt stream'))
+        : Promise.resolve({
+            numPages:1,getPage:async()=>({
+              getTextContent:async()=>({items:[{str:'Mitochondria generate ATP during cellular respiration. Enzymes lower activation energy in cells.',transform:[1,0,0,1,0,0]}]}),
+              cleanup(){}
+            })
+          }),
+    destroy(){}
+  })});
+  t.after(()=>{delete globalThis.loadReader;});
+  window.confirm=()=>true;
+  t.after(()=>{delete window.confirm;});
+  const choose=async name=>{
+    const file={name,size:1,arrayBuffer:async()=>new ArrayBuffer(1)};
+    await get('reviewFile').onchange({target:{files:[file],value:name}});
+    assert.equal(upload.disabled,false);
+  };
+
+  await choose('initial.pdf');
+  const draft=root.querySelector('textarea');
+  draft.value='Custom draft edit';
+  draft.oninput();
+
+  mode='password';
+  await choose('locked.pdf');
+  assert.match(status.textContent,/password/i);
+  assert.match(status.textContent,/unprotected/i);
+  assert.equal(root.querySelector('textarea'),draft);
+  assert.equal(draft.value,'Custom draft edit');
+  assert.equal(focused,upload);
+
+  mode='other';
+  await choose('broken.pdf');
+  assert.match(status.textContent,/could not read/i);
+  assert.equal(root.querySelector('textarea'),draft);
+  assert.equal(draft.value,'Custom draft edit');
+
+  mode='ok';
+  await choose('unprotected.pdf');
+  assert.equal(status.textContent,'unprotected.pdf');
+  assert.notEqual(root.querySelector('textarea'),draft);
+});

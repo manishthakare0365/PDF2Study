@@ -1157,8 +1157,10 @@ $('reviewFile').onchange=async e=>{
     openReview(deck.cards,true);
     replaced=true;
     status.textContent=file.name;
-  } catch {
-    status.textContent='Could not read this file. Use up to 120 pages of selectable text. Previous cards are unchanged.';
+  } catch (e) {
+    status.textContent=e?.name==='PasswordException'
+      ?'This PDF is password-protected. Choose an accessible, unprotected copy. Previous cards are unchanged.'
+      :'Could not read this file. Use up to 120 pages of selectable text. Previous cards are unchanged.';
   } finally {
     uploadButton.disabled=false;
     if (!replaced) uploadButton.focus();
