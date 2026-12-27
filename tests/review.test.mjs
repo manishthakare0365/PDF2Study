@@ -69,6 +69,52 @@ test('the browser adapter accepts a host PDF.js instance and leaves bytes intact
   assert.equal(deck.cards[0].page,1);
   assert.equal(done,true);
 });
+function trackingReader(textForPage=()=>source[0].text) {
+  const events=[];
+  const doc={
+    numPages:3,
+    async getPage(page) {
+      events.push(['read',page]);
+      return {
+        async getTextContent() {
+          return {items:[{str:textForPage(page),transform:[1,0,0,1,0,0]}]};
+        },
+        cleanup(){events.push(['cleanup',page]);}
+      };
+    }
+  };
+  const pdfjs={getDocument:()=>({
+    promise:Promise.resolve(doc),
+    destroy(){events.push(['destroy']);}
+  })};
+  return {pdfjs,events};
+}
+test('a single-page selection reads and releases only that page',async()=>{
+  const {pdfjs,events}=trackingReader();
+  const deck=await previewPdf(pdfjs,new Uint8Array(),{
+    pageRange:{start:2,end:2},onProgress:(i,n)=>events.push(['progress',i,n])
+  });
+  assert.deepEqual(deck.cards.map(c=>c.page),[2]);
+  assert.deepEqual(events,[['progress',1,1],['read',2],['cleanup',2],['destroy']]);
+});
+test('invalid ranges release the document without reading any pages',async()=>{
+  for (const pageRange of [null,{},[1,2],{start:1},{end:2},{start:0,end:1},
+    {start:2,end:1},{start:1,end:4},{start:1.5,end:2},{start:1,end:'2'}]) {
+    const {pdfjs,events}=trackingReader();
+    await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange}),RangeError);
+    assert.deepEqual(events,[['destroy']]);
+  }
+});
+test('failed text extraction releases the selected page and the document',async()=>{
+  const {pdfjs,events}=trackingReader(()=>{throw Error('text failed');});
+  await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange:{start:2,end:3}}),/text failed/);
+  assert.deepEqual(events,[['read',2],['cleanup',2],['destroy']]);
+});
+test('the character limit spans all selected pages',async()=>{
+  const {pdfjs,events}=trackingReader(page=>'a'.repeat(page===2?250000:250001));
+  await assert.rejects(previewPdf(pdfjs,new Uint8Array(),{pageRange:{start:2,end:3}}),/troppo lungo/);
+  assert.deepEqual(events,[['read',2],['cleanup',2],['read',3],['cleanup',3],['destroy']]);
+});
 test('blank answers or prompts containing U+200B are rejected unless excluded, while meaningful text stays intact',()=>{
   const review=reviewCards(source);
   review.update(0,{answer:' \u200B \t\u200B '});

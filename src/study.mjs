@@ -190,21 +190,33 @@ export function shuffle(items) {
   return result;
 }
 
-export async function readPdf(pdfjs, bytes, onProgress=()=>{}) {
+function pageBounds(pageRange, numPages) {
+  if (pageRange === undefined) return {start:1,end:numPages};
+  const {start,end} = pageRange ?? {};
+  if (!Number.isInteger(start) || !Number.isInteger(end) || start<1 || end<start || end>numPages) {
+    throw new RangeError(`pageRange requires integer pages with 1 <= start <= end <= ${numPages}`);
+  }
+  return {start,end};
+}
+
+export async function readPdf(pdfjs, bytes, onProgress=()=>{}, pageRange) {
   const task = pdfjs.getDocument({data:bytes, isEvalSupported:false, useSystemFonts:true, useWasm:false, disableFontFace:true});
   try {
     const doc = await task.promise;
     if (doc.numPages>120) throw Error('Scegli un documento di massimo 120 pagine.');
+    const {start,end} = pageBounds(pageRange,doc.numPages);
     const pages = [];
     let total = 0;
-    for (let page=1; page<=doc.numPages; page++) {
-      onProgress(page,doc.numPages);
+    for (let page=start; page<=end; page++) {
+      // Progress counts selected pages. Citations keep the PDF's page numbers.
+      onProgress(page-start+1,end-start+1);
       const sheet = await doc.getPage(page);
-      const text = readLines((await sheet.getTextContent()).items);
-      sheet.cleanup();
-      total += text.length;
-      if (total > 500000) throw Error('Documento troppo lungo. Dividilo in capitoli e riprova.');
-      pages.push({text,page});
+      try {
+        const text = readLines((await sheet.getTextContent()).items);
+        total += text.length;
+        if (total > 500000) throw Error('Documento troppo lungo. Dividilo in capitoli e riprova.');
+        pages.push({text,page});
+      } finally { sheet.cleanup(); }
     }
     if (!total) throw Error('Non trovo testo selezionabile. Per le scansioni esegui prima il riconoscimento del testo (OCR).');
     return pages;

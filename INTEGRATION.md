@@ -39,6 +39,19 @@ const deck = await createPdfDeck(bytes, {
 await writeFile('cards.tsv', toTsv(deck), {flag: 'wx'});
 ```
 
+To study part of a PDF, pass an inclusive, one-based `pageRange` to either `createPdfDeck` or `previewPdf`. Omit it to read the entire document.
+
+```js
+const chapter = await createPdfDeck(bytes, {
+  pageRange: {start: 2, end: 3},
+  onProgress: (current, total) => console.log(current, total)
+});
+```
+
+This reads only pages 2 and 3. Progress counts pages in the selection (`1, 2` then `2, 2`), while citations and TSV exports keep the original PDF page numbers. Use equal endpoints for a single page. Both endpoints must be integers with `1 <= start <= end <= PDF page count`. Invalid ranges reject with `RangeError`.
+
+The 20 MB and 120-page limits apply to the whole PDF. The 500,000-character limit applies to text extracted from the selected pages.
+
 You can also run [the command-line example](examples/flashcards.mjs) from the repository root with a local PDF or UTF-8 text file.
 
 ```sh
