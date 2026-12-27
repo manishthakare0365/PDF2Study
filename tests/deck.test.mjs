@@ -20,6 +20,13 @@ test('pasted text has no synthetic page number in exports',()=>{
   assert.equal(deck.cards[0].page,0);
   assert.equal(toTsv(deck),deck.cards[0].prompt+'\t'+deck.cards[0].answer+'\n');
 });
+test('TSV is empty for a deck with no cards',()=>{
+  assert.equal(toTsv({cards:[]}),'');
+});
+test('TSV ends a single card with exactly one newline',()=>{
+  const deck={cards:[{page:3,prompt:'Capital of Italy?',answer:'Rome'}]};
+  assert.equal(toTsv(deck),'Capital of Italy?\tRome (p. 3)\n');
+});
 test('TSV has two fields, no stray newlines and plain-text prefixes',()=>{
   const deck={cards:[{page:7,prompt:'=line\tone\r\ntwo',answer:'+value'}]};
   assert.equal(toTsv(deck),"'=line one two\t'+value (p. 7)\n");
