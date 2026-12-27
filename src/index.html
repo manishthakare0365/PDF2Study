@@ -6,66 +6,74 @@
 <meta name="color-scheme" content="light">
 <title>PDF2Study · Studia con PDF, flashcard e quiz</title>
 <meta name="description" content="Crea una sintesi, flashcard e quiz dai tuoi PDF o appunti. Gratuito, senza registrazione e con elaborazione locale.">
+<meta name="theme-color" content="#f8f9f6">
 <style>/*THEME*/</style>
 </head>
 <body>
-<header>
-  <div class="brand"><svg viewBox="0 0 42 42" width="38" aria-hidden="true"><rect width="42" height="42" rx="12" fill="#244cd5"/><path d="M8 11Q16 10 20 15V33Q16 28 8 29M34 11Q26 10 22 15V33Q26 28 34 29" fill="white"/><path d="M27 8V21L30 18L33 21V8" fill="#ffcc58"/></svg>PDF<span>2</span>Study</div>
-  <div class="privacy"><svg width="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4"/></svg> Solo sul tuo dispositivo</div>
+<header><div class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><path d="M1 7c7 0 11 1 16 5v21C12 29 8 28 1 28zM35 7c-7 0-11 1-16 5v21c5-4 9-5 16-5z"/><path d="M19 9Q22 2 31 1v4q-7 1-12 4" fill="#91aa65"/></svg>PDF2Study</div>
+  <div class="head-tools">
+  <button class="link" id="info">Come funziona</button>
+  <div class="privacy"><svg width="15" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg> Solo sul dispositivo</div>
+  </div>
 </header>
 <main>
 <section id="home">
-  <div class="hero">
-    <div><p class="label">QUADERNO DIGITALE</p>
-    <h1>Dagli appunti<br>al <em>ripasso.</em></h1>
-    <p class="lead">Trasforma un PDF o i tuoi appunti in una sintesi, flashcard e domande per allenarti all’orale.</p></div>
-    <svg class="art" viewBox="0 0 400 258" aria-hidden="true" fill="none">
-      <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 14V0H14" stroke="#bccbec" stroke-width="1"/></pattern></defs>
-      <rect x="8" y="20" width="376" height="220" rx="70" fill="url(#grid)"/>
-      <circle cx="285" cy="93" r="73" fill="#ffce65"/>
-      <path d="M19 140q-22 55 58 47t60 47" stroke="#244cd5" stroke-dasharray="6 6" stroke-width="2.7"/>
-      <g transform="rotate(-13 170 130)">
-      <rect x="79" y="24" width="171" height="202" rx="14" fill="#173cba" stroke="#172d60" stroke-width="2"/>
-      <rect x="93" y="30" width="161" height="190" rx="10" fill="#fffcf2" stroke="#172d60" stroke-width="2"/>
-      <path d="M111 45v158" stroke="#e1a398" stroke-width="1.5"/>
-      <path d="M128 72h78" stroke="#182f61" stroke-width="8" stroke-linecap="round"/>
-      <path d="M128 100h99m-99 18h91m-91 18h61m-61 18h103m-103 18h83m-83 18h92" stroke="#a2b7de" stroke-width="4" stroke-linecap="round"/>
-      <path d="M125 117h96" stroke="#ffce65" stroke-width="12" opacity=".8"/>
-      <path d="M83 56h17M83 88h17M83 120h17M83 152h17M83 184h17" stroke="#122448" stroke-width="6" stroke-linecap="round"/>
-      </g>
-      <g transform="rotate(10 268 165)">
-      <rect x="193" y="122" width="146" height="99" rx="10" fill="#163480"/>
-      <rect x="190" y="116" width="146" height="99" rx="10" fill="#dbe6ff" stroke="#192e58" stroke-width="2"/>
-      <rect x="184" y="108" width="146" height="99" rx="10" fill="white" stroke="#192e58" stroke-width="2"/>
-      <circle cx="218" cy="146" r="17" fill="#d6e6ff"/><path d="m210 146 6 6 11-13" stroke="#244cd5" stroke-width="4" stroke-linecap="round"/>
-      <path d="M249 139h58m-58 13h39m-83 30h97" stroke="#244cd5" stroke-width="5" stroke-linecap="round"/>
-      </g>
-      <path d="M39 42v34M22 59h34M352 181v36m-18-18h36" stroke="#244cd5" stroke-width="4" stroke-linecap="round"/>
-    </svg>
-  </div>
-  <div class="sheet">
-    <div class="switch" aria-label="Tipo di materiale">
-      <button id="pdfTab" aria-pressed="true">Carica PDF</button>
-      <button id="textTab" aria-pressed="false">Incolla testo</button>
+  <h1>Prepara il ripasso</h1>
+  <p class="lead">Crea una sintesi, flashcard e quiz a partire dai tuoi appunti.</p>
+  <div class="workspace">
+  <div class="import">
+    <div class="switch" role="group" aria-label="Tipo di materiale">
+      <button id="pdfTab" aria-controls="pdfPanel" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H5v18h14V8zM14 3v6h5M9 13h6m-6 4h4"/></svg>Carica PDF</button>
+      <button id="textTab" aria-controls="textPanel" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h12M4 15h16M4 20h9"/></svg>Incolla testo</button>
     </div>
     <div id="pdfPanel">
       <input id="file" type="file" accept=".pdf,application/pdf" hidden>
       <button id="drop">
-        <svg width="35" viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21V3m-7 7 7-7 7 7M4 20v5q0 3 3 3h18q3 0 3-3v-5"/></svg>
-        <strong>Scegli un PDF o trascinalo qui</strong>
-        <small>Testo selezionabile · fino a 20 MB e 120 pagine</small>
+        <svg class="upload" width="44" height="44" viewBox="0 0 44 44" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 32V7a2 2 0 0 1 2-2h15l9 9v18M26 5v10h9" fill="#fff"/><path d="M5 30v7q0 2 2 2h30q2 0 2-2v-7M22 33V20m-6 6 6-6 6 6"/></svg>
+        <strong>Trascina qui il tuo PDF</strong>
+        <small>Testo selezionabile · Max 20 MB e 120 pagine</small>
+        <span class="pick">Scegli un PDF</span>
       </button>
     </div>
     <div id="textPanel" hidden>
-      <textarea id="notes" aria-label="Appunti" maxlength="500000" placeholder="Incolla qui un paragrafo con frasi complete…"></textarea>
+      <textarea id="notes" aria-label="Appunti" maxlength="500000" placeholder="Incolla qui il testo da studiare…"></textarea>
       <button class="primary" id="start">Prepara il ripasso</button>
     </div>
     <p id="status" role="status" hidden></p>
   </div>
-  <div class="demo"><button class="link" id="sample">Prova un esempio sulla fotosintesi</button></div>
+  <aside class="lesson" aria-label="Lezione di esempio">
+    <span class="eyebrow">Lezione di esempio</span>
+    <svg class="plate" viewBox="0 0 300 180" aria-hidden="true" fill="none" stroke="#28594a" stroke-linecap="round" stroke-linejoin="round">
+      <defs>
+        <g id="blade">
+          <path d="M0 0C-1-31 16-50 49-54Q81-58 100-53C80-41 76-22 60-10Q36 9 0 0Z" fill="#dbe6ca"/>
+          <path d="M0 0Q41-36 98-53Q62-21 0 0" fill="#abc69b" stroke="none"/>
+          <path d="M-9 10Q35-36 99-53M0 0Q27 3 48-17T86-46" stroke-width="1.5"/>
+          <path d="M8-7Q6-19 15-38M15-13Q15-28 25-46M25-20Q26-36 38-51M37-28Q40-42 52-54M48-34Q54-47 65-55M60-40Q67-50 79-55M72-45L90-54M6-5Q19-5 34 1M14-12Q28-11 47-3M25-20Q42-19 58-10M37-28Q55-26 67-17M49-35L75-28M61-40L81-36M72-45L87-44" stroke-width=".92"/>
+          <path d="M5-5Q0-17 8-29M11-10Q10-24 19-40M19-15Q20-33 30-47M30-24Q32-37 43-51M41-31Q46-43 57-54M53-37Q60-48 69-54M5-2L23 1M9-8L42-1M19-15L51-6M31-24L62-13M43-31L71-22M54-38L78-32" stroke-width=".6" opacity=".8"/>
+        </g>
+      </defs>
+      <g stroke="#b48b3a" stroke-width="1.5"><circle cx="47" cy="38" r="13" fill="#f3d992"/>
+        <path d="M47 13v6m0 38v6M22 38h6m38 0h6M29 20l5 5m26 26 5 5M29 56l5-5m26-26 5-5"/>
+        <path d="M74 43l36 15m-8 2 8-2-4-7M66 58l30 17m-8 1 8-1-4-7"/>
+      </g>
+      <path d="M118 172Q144 134 153 85" stroke-width="2.7"/>
+      <use href="#blade" transform="translate(145 118) scale(-.87 .87) rotate(-5)"/>
+      <use href="#blade" transform="translate(152 96) rotate(-37) scale(.8)"/>
+      <use href="#blade" transform="translate(148 114) rotate(4) scale(1.11)"/>
+      <use href="#blade" transform="translate(134 148) rotate(28) scale(.66)"/>
+      <path d="M223 52Q241 42 239 22m-4 6 4-6 5 6M58 144q14-18 37-21m-5 6 5-6-8-3" stroke-width="1.3"/>
+      <g font-family="Georgia,serif" font-size="15" font-style="italic" stroke="none" fill="#245040"><text x="249" y="31">O₂</text><text x="24" y="154">CO₂</text></g>
+    </svg>
+    <h2>La fotosintesi</h2>
+    <p>Esplora le modalità di studio con una lezione già pronta.</p>
+    <button id="sample">Apri esempio <span aria-hidden="true">→</span></button>
+  </aside>
+  </div>
+  <p class="local-note">Il file resta sul tuo dispositivo. Esporta gli appunti prima di chiudere la scheda.</p>
 </section>
 <section id="desk" hidden>
-  <div class="bar"><button class="link" id="reset">Nuovo materiale</button><button id="reviewButton" class="primary">Rivedi ed esporta carte</button><button id="save">Esporta appunti</button></div>
+  <div class="bar"><button class="link" id="reset">Nuovo materiale</button><button id="reviewButton" class="primary">Rivedi flashcard</button><button id="save">Esporta appunti</button></div>
   <h2 id="title" tabindex="-1"></h2>
   <p id="meta"></p>
   <nav aria-label="Strumenti di studio" id="modes"></nav>
@@ -81,7 +89,7 @@
   <article class="sheet" id="reviewRoot"></article>
 </section>
 </main>
-<footer><a class="link" href="https://github.com/uhfra/PDF2Study" target="_blank" rel="noopener noreferrer">PDF2Study su GitHub</a><a class="link" id="contribute" target="_blank" rel="noopener noreferrer" href="https://github.com/uhfra/PDF2Study/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee">Contribuisci</a><button class="link" id="info">Come funziona</button></footer>
+<footer><a class="link" href="https://github.com/uhfra/PDF2Study" target="_blank" rel="noopener noreferrer">GitHub</a><a class="link" id="contribute" target="_blank" rel="noopener noreferrer" href="https://github.com/uhfra/PDF2Study/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+comments%3A0">Contribuisci</a></footer>
 <dialog id="about">
   <h2>Come funziona</h2>
   <p>La sintesi raccoglie frasi originali in base alle parole ricorrenti. Il quiz ti chiede di ricostruire il testo esatto. Le associazioni nella mappa indicano parole che compaiono nella stessa frase.</p>

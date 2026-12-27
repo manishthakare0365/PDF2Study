@@ -1,33 +1,33 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Can you fix this flashcard? · PDF2Study</title>
+<title>Study engine examples · PDF2Study</title>
 <meta name="description" content="Run five small JavaScript examples in your browser. See how PDF2Study turns text into cards, spot a bug and help fix it on GitHub.">
 <style>
-*{box-sizing:border-box}body{margin:0 auto;width:min(940px,92%);font:16px/1.5 system-ui,sans-serif;background:#f8f8f3;color:#152849}
+*{box-sizing:border-box}body{margin:0 auto;width:min(940px,92%);font:16px/1.5 system-ui,sans-serif;background:#f8f9f6;color:#172e29}
 header,footer,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header,footer{padding:18px 0;border-bottom:1px solid #d5dce7}footer{border-top:1px solid #d5dce7;border-bottom:0;font-size:14px}
-a{color:#2048c8;font-weight:650;text-underline-offset:4px}header a:first-child{font-size:22px;letter-spacing:-1px;color:#152849;text-decoration:none}
-span,em{color:#234ad1}h1{font: bold clamp(38px,6.1vw,68px)/1.04 Georgia;letter-spacing:-.05em;margin:28px 0 12px}
+header,footer{padding:18px 0;border-bottom:1px solid #d8dfd9}footer{border-top:1px solid #d8dfd9;border-bottom:0;font-size:14px}
+a{color:#145944;font-weight:650;text-underline-offset:4px}header a:first-child{font-size:22px;letter-spacing:-1px;color:#172e29;text-decoration:none}
+span,em{color:#145944}h1{font:650 clamp(32px,5vw,46px)/1.14 system-ui;letter-spacing:-.05em;margin:42px 0 12px}
 p{margin:8px 0 18px}nav{justify-content:flex-start;gap:6px;margin:24px 0 12px}
-button,.action{font:600 15px system-ui;cursor:pointer;background:white;color:#183263;border-radius:10px;border:1px solid #ccd4e4;padding:12px 15px;text-decoration:none}
-button[aria-pressed=true]{background:#152849;color:white;border-color:#152849}.action{background:#234ad1;color:white;border:0}
+button,.action{font:600 15px system-ui;cursor:pointer;background:white;color:#172e29;border-radius:7px;border:1px solid #becdc3;padding:12px 15px;text-decoration:none}
+button[aria-pressed=true]{background:#172e29;color:white;border-color:#172e29}.action{background:#145944;color:white;border:0}
 button:hover,a:hover{text-decoration:underline}:focus-visible{outline:3px solid #bd6c00;outline-offset:3px}
-section{padding:clamp(16px,3vw,30px);border:1px solid #d5dce7;border-radius:18px;background:white;margin-bottom:24px}
+section{padding:clamp(16px,3vw,30px);border:1px solid #d8dfd9;border-radius:12px;background:white;margin-bottom:24px}
 h2{font-size:23px;letter-spacing:-.6px;line-height:1.2;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}label,b{display:block;font-size:14px;margin-bottom:7px}
-textarea,pre{font:15px/1.55 ui-monospace,monospace;width:100%;margin:0;padding:14px;border:1px solid #ccd4e4;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap;min-height:145px}
-pre{background:#eff3ff;border-color:#eff3ff}textarea{resize:vertical;color:#152849}
-.goal{border-left:4px solid #ffca50;padding-left:12px;margin:17px 0}small{display:block;margin:16px 0 0;color:#516380}
+textarea,pre{font:16px/1.55 ui-monospace,monospace;width:100%;margin:0;padding:14px;border:1px solid #becdc3;border-radius:7px;overflow-wrap:anywhere;white-space:pre-wrap;min-height:145px}
+pre{background:#edf3ee;border-color:#edf3ee}textarea{resize:vertical;color:#172e29}
+.goal{border-left:4px solid #91aa65;padding-left:12px;margin:17px 0}small{display:block;margin:16px 0 0;color:#516380}
 @media(max-width:640px){.grid{grid-template-columns:1fr}textarea,pre{min-height:108px}button{font-size:14px;padding:10px}nav{margin-top:14px}.row{align-items:flex-start}}
-</style></head><body>
-<header><a href="./dist/PDF2Study.html">PDF<span>2</span>Study</a><a href="./dist/PDF2Study.html#review">Try the flashcards ↗</a></header>
-<main><h1>Can you spot <em>the bug?</em></h1>
-<p>Choose a case and change the sample. The study engine runs on this device. Nothing you type is uploaded.</p>
+header a:first-child{display:flex;align-items:center;gap:8px}header svg{color:#145944}header{font-size:14px}#feedback{display:block;margin-top:12px;font-size:14px;color:#145944}#feedback:empty{display:none}nav button{font-size:14px}button:hover,a:hover{text-underline-offset:3px} @media(max-width:440px){header a:first-child{font-size:18px}header svg{width:26px}header{font-size:13px}nav button{flex:auto}}</style></head><body>
+<header><a href="./dist/PDF2Study.html"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true" fill="currentColor"><path d="M1 7c7 0 11 1 16 5v21C12 29 8 28 1 28zM35 7c-7 0-11 1-16 5v21c5-4 9-5 16-5z"/><path d="M19 9Q22 2 31 1v4q-7 1-12 4" fill="#91aa65"/></svg>PDF2Study</a><a href="./dist/PDF2Study.html#review">Flashcard editor ↗</a></header>
+<main><h1>Study engine examples</h1>
+<p>Edit a sample to see how the text is processed. All five examples run locally.</p>
 <nav aria-label="Examples"><button data-case="52">01 · Line breaks</button><button data-case="46">02 · Bullets</button><button data-case="53">03 · Acronyms</button><button data-case="45">04 · Names</button><button data-case="47">05 · TSV</button></nav>
 <section><h2 id="title"></h2>
 <div class="grid"><div><label for="input" id="label">Source text</label><textarea rows="4" id="input" maxlength="1600" spellcheck="false"></textarea></div>
-<div><b>Actual output</b><pre id="result" aria-label="Output"></pre></div></div>
+<div><b>Result</b><pre id="result" aria-label="Output"></pre></div></div>
 <p class="goal" id="goal"></p>
 <div class="row"><button id="reset">Reset example</button><button id="share">Copy example link</button><a class="action" target="_blank" rel="noopener noreferrer" id="issue"></a></div>
 <output id="feedback" role="status" style="overflow-wrap:anywhere"></output><small>Running the modules in your checkout. Shared links open the published examples. Check the issue for updates before starting work. Only share invented examples.</small></section></main>
@@ -38,9 +38,9 @@ const el=id=>document.getElementById(id)
 const cases={
 52:['A word split across two lines','La fotosin\u00ad\n   tesi produce ossigeno nelle foglie.','The first line ends in an invisible soft hyphen. Remove the spaces before “tesi” on line two to recover the word “fotosintesi”.',s=>createDeck(s).summary.map(v=>v.text).join('\n')],
 53:['Where did the capitals go?','Il DNA e RNA sono acidi nucleici.','Look at RNA in the source and compare it with the related labels below. Try changing RNA to ATP. Preserve the acronym in the map and exported notes.',s=>createDeck(s).associations.map(v=>v.term+' → '+v.related.join(', ')).join('\n')],
-45:['Does the sentence end at Dr.?','The research team consulted Dr. Rivera about the new telescope.','Keep the title and surname together. Try removing the period and compare the result.',s=>createDeck(s).summary.map((v,i)=>(i+1)+'. '+v.text).join('\n')],
+45:['Titles and surnames','The research team consulted Dr. Rivera about the new telescope.','The title and surname now stay together. Insert a blank line after Dr. to test a paragraph boundary.',s=>createDeck(s).summary.map((v,i)=>(i+1)+'. '+v.text).join('\n')],
 46:['One fact on two pages','Leaves absorb sunlight during photosynthesis.\n• Leaves absorb sunlight during photosynthesis.','Keep only the first passage on page 2. Delete the bullet to see how matching changes.',s=>createDeck(s.split('\n').map((text,i)=>({text,page:2+5*i}))).summary.map(v=>'p. '+v.page+'   '+v.text).join('\n')],
-47:['How many rows should zero cards produce?','','An empty selection should produce an empty string. Type a word to create one card, then clear it. Output uses JSON notation so line breaks are visible.',s=>JSON.stringify(toTsv({cards:s?[{prompt:'Term',answer:s}]:[]}))]
+47:['Empty TSV exports','','An empty selection now produces an empty string. Type a word to create one card, then clear it. Output uses JSON notation so line breaks are visible.',s=>JSON.stringify(toTsv({cards:s?[{prompt:'Term',answer:s}]:[]}))]
 }
 let key
 function run(){try{el('result').textContent=cases[key][3](el('input').value)}catch{el('result').textContent='Try a complete sentence with at least 20 characters and two distinct terms.'}}
