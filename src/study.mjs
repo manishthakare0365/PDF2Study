@@ -15,7 +15,7 @@ function tokens(sentence) {
 
 export function clean(text) {
   return text.normalize('NFKC')
-    .replace(/(\p{L})\u00ad\r?\n(?=\p{L})/gu, '$1')
+    .replace(/(\p{L})\u00ad\r?\n[ \t]*(?=\p{L})/gu, '$1')
     .replace(/\u00ad/g, '')
     .replace(/(\p{L})-\s*\n\s*(?=\p{Ll})/gu, '$1')
     .replace(/[ \t]+/g, ' ').trim();

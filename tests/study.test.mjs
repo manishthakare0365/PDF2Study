@@ -263,6 +263,16 @@ test('repairs soft hyphens across LF and CRLF line breaks', () => {
   }
 });
 
+test('repairs soft hyphens before indented continuations', () => {
+  assert.equal(clean('fotosin\u00ad\n   tesi'), 'fotosintesi');
+  assert.equal(clean('fotosin\u00ad\r\n\ttesi'), 'fotosintesi');
+});
+
+test('preserves paragraph breaks and ordinary indented wraps', () => {
+  assert.equal(clean('prima\u00ad\n  \n  dopo'), 'prima\n \n dopo');
+  assert.equal(clean('prima\n  dopo'), 'prima\n dopo');
+});
+
 test('removes inline soft hyphens', () => {
   const text = 'Le piante producono ossi\u00adgeno durante la fotosintesi.';
   const {summary} = study([{page: 3, text}]);
