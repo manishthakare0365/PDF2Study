@@ -111,7 +111,33 @@ function summaryView() {
     material.summary = study(pages,size).summary;
     render('select');
   };
-  work.append(row(element('h3','Passaggi chiave'),select),...material.summary.map(extract));
+  const header = element('div');
+  const feedback = element('div');
+  const fallback = element('div');
+  feedback.setAttribute('role','status');
+  const copy = button('Copia sintesi',async ()=>{
+    const text = material.summary.map(s=>(s.page?'['+source(s)+'] ':'')+s.text).join('\n');
+    copy.disabled = true;
+    feedback.textContent = '';
+    fallback.replaceChildren();
+    try {
+      await window.navigator.clipboard.writeText(text);
+      feedback.textContent = 'Sintesi copiata.';
+    } catch {
+      feedback.textContent = 'Copia il testo selezionato manualmente.';
+      const field = element('textarea');
+      field.setAttribute('aria-label','Sintesi da copiare');
+      field.readOnly = true;
+      field.value = text;
+      fallback.append(field);
+      field.focus();
+      field.select();
+    } finally {
+      copy.disabled = false;
+    }
+  });
+  header.append(row(element('h3','Passaggi chiave'),select,copy),feedback,fallback);
+  work.append(header,...material.summary.map(extract));
 }
 function mapView() {
   work.append(element('h3','Mappa delle associazioni'),

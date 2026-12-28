@@ -14,6 +14,7 @@ class NodeDouble {
   replaceChildren(...children) {this.children = children;}
   setAttribute(name,value) {this[name] = value;}
   focus() {focused = this;}
+  select() {this.selected = true;}
   querySelector(selector) {return this.all().find(n=>selector===n.tag || selector==='.'+n.className);}
   querySelectorAll(tag) {return this.all().filter(n=>n.tag===tag);}
   click() {}
@@ -33,10 +34,21 @@ const find = predicate=>get('work').all().find(predicate);
 const action = label=>find(n=>n.textContent===label).onclick();
 const select = i=>get('modes').children[i].onclick();
 
-test('concept map notes export identifies PDF pages and pasted notes',async t=>{
+async function openLeaves(t) {
   globalThis.loadReader=()=>import('pdfjs-dist/legacy/build/pdf.mjs');
+  t.after(()=>{delete globalThis.loadReader;});
+  const pdf=new File([readFileSync('examples/leaves.pdf')],'leaves.pdf',{type:'application/pdf'});
+  get('file').onchange({target:{files:[pdf],value:pdf.name}});
+  for (let attempt=0;attempt<100 && get('title').textContent!=='leaves';attempt++) {
+    await new Promise(resolve=>setTimeout(resolve,10));
+  }
+  assert.equal(get('title').textContent,'leaves');
+}
+
+test('concept map notes export identifies PDF pages and pasted notes',async t=>{
+  await openLeaves(t);
   document.body=new NodeDouble('body');
-  t.after(()=>{delete globalThis.loadReader; delete document.body;});
+  t.after(()=>{delete document.body;});
   let download;
   t.mock.method(URL,'createObjectURL',blob=>{download=blob; return 'blob:notes';});
   const mapLines=async()=>{
@@ -47,12 +59,6 @@ test('concept map notes export identifies PDF pages and pasted notes',async t=>{
     return map.split('\n');
   };
 
-  const pdf=new File([readFileSync('examples/leaves.pdf')],'leaves.pdf',{type:'application/pdf'});
-  get('file').onchange({target:{files:[pdf],value:pdf.name}});
-  for (let attempt=0;attempt<100 && get('title').textContent!=='leaves';attempt++) {
-    await new Promise(resolve=>setTimeout(resolve,10));
-  }
-  assert.equal(get('title').textContent,'leaves');
   t.mock.method(globalThis,'setTimeout',()=>0);
   const pdfLines=await mapLines();
   assert.ok(pdfLines.every(line=>/ → .+ \(Pagina [12]\)$/.test(line)));
@@ -231,6 +237,41 @@ for (const [mode,reveal,answer] of [[1,'Scopri la risposta','label'],[3,'Confron
     checkFocus('.question');
   });
 }
+
+test('copy uses only the visible PDF passages in order at each summary length',async t=>{
+  await openLeaves(t);
+  let copied;
+  window.navigator={clipboard:{writeText:async text=>{copied=text;}}};
+  t.after(()=>{delete window.navigator;});
+  for (const size of [6,3,10]) {
+    const selector=find(n=>n.tag==='select');
+    selector.value=String(size);
+    selector.onchange();
+    const passages=get('work').children.filter(n=>n.className==='extract');
+    assert.ok(passages.length>0 && passages.length<=size);
+    await action('Copia sintesi');
+    assert.equal(copied,passages.map(n=>'['+n.children[0].textContent+'] '+n.children[1].textContent).join('\n'));
+    assert.match(copied,/^\[Pagina \d+\] /);
+    assert.equal(find(n=>n.role==='status').textContent,'Sintesi copiata.');
+    assert.equal(find(n=>n.tag==='textarea'),undefined);
+  }
+});
+
+test('copy offers selected plain text without page labels when denied or unavailable',async t=>{
+  window.navigator={};
+  t.after(()=>{delete window.navigator;});
+  const text='La clorofilla assorbe energia luminosa nelle foglie.';
+  get('notes').value=text;
+  get('start').onclick();
+  for (const clipboard of [undefined,{writeText:async()=>{throw new Error('denied');}}]) {
+    window.navigator.clipboard=clipboard;
+    await action('Copia sintesi');
+    const field=find(n=>n.tag==='textarea');
+    assert.equal(field.value,text);
+    assert.ok(field.readOnly && field.selected && focused===field);
+    assert.equal(get('work').querySelectorAll('textarea').length,1);
+  }
+});
 
 test('summary selector preserves keyboard focus after changing length',()=>{
   get('sample').onclick();
