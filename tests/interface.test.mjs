@@ -104,6 +104,39 @@ test('demo, study modes, quiz retry and reset',()=>{
   assert.equal(get('desk').hidden,true);
   assert.equal(get('work').children.length,0);
 });
+test('map controls follow individual toggles and keep keyboard focus',()=>{
+  get('sample').onclick();
+  select(4);
+  const passages=get('work').querySelectorAll('details');
+  assert.ok(passages.length>1);
+  const toggle=find(n=>n.tag==='button' && n.textContent==='Apri tutti i passaggi');
+  assert.ok(toggle);
+  const first=passages[0];
+  const title=first.querySelector('summary');
+  title.focus();
+  first.open=true;
+  first.ontoggle();
+  assert.equal(toggle.textContent,'Apri tutti i passaggi');
+  assert.equal(focused,title);
+
+  toggle.focus();
+  toggle.onclick();
+  assert.ok(passages.every(p=>p.open));
+  assert.equal(toggle.textContent,'Chiudi tutti i passaggi');
+  assert.equal(focused,toggle);
+
+  first.open=false;
+  first.ontoggle();
+  assert.equal(toggle.textContent,'Apri tutti i passaggi');
+  first.open=true;
+  first.ontoggle();
+  assert.equal(toggle.textContent,'Chiudi tutti i passaggi');
+  toggle.onclick();
+  assert.ok(passages.every(p=>!p.open));
+  assert.equal(toggle.textContent,'Apri tutti i passaggi');
+  assert.equal(focused,toggle);
+});
+
 test('pasting text handles missing content and small decks',()=>{
   get('textTab').onclick();
   get('notes').value = 'Corto';

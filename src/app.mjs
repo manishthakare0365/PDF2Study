@@ -114,15 +114,28 @@ function summaryView() {
   work.append(row(element('h3','Passaggi chiave'),select),...material.summary.map(extract));
 }
 function mapView() {
-  work.append(element('h3','Mappa delle associazioni'),
-    element('p','Apri una parola per vedere la frase che la collega alle altre.','hint'));
-  for (const item of material.map) {
+  const heading = row(element('h3','Mappa delle associazioni'));
+  work.append(heading);
+  if (!material.map.length) return;
+  const passages = material.map.map(item=>{
     const details = element('details',undefined,'branch');
     const title = element('summary',item.answer+'  →  ');
     for (const key of item.related) title.append(element('span',key));
     details.append(title,extract(item));
-    work.append(details);
+    return details;
+  });
+  const allOpen = ()=>passages.every(p=>p.open);
+  const toggle = button('Apri tutti i passaggi',()=>{
+    const open = !allOpen();
+    for (const passage of passages) passage.open = open;
+    updateLabel();
+  });
+  function updateLabel() {
+    toggle.textContent = allOpen()?'Chiudi tutti i passaggi':'Apri tutti i passaggi';
   }
+  for (const passage of passages) passage.ontoggle = updateLabel;
+  heading.append(toggle);
+  work.append(element('p','Apri una parola per vedere la frase che la collega alle altre.','hint'),...passages);
 }
 function session(deck) {
   return {deck,index:0,wrong:[],shown:false,guess:null};
