@@ -102,6 +102,32 @@ progress{width:100%;accent-color:var(--green);height:9px;margin:16px 0}
 .original strong{margin-right:10px;color:var(--ink)}
 .importbar{margin:18px 0}
 #reviewSource{color:var(--muted);font-size:14px}
+@media screen and (prefers-color-scheme:dark){
+ :root{
+  color-scheme:dark;
+  --page:#101916;--surface:#192521;--ink:#edf5ef;--muted:#b4c7bd;
+  --green:#91e1bc;--line:#3c5349;--soft:#263c33;--control:#78978a;
+ }
+ .workspace,.sheet,dialog,.review-bar{background:var(--surface)}
+ button,select{background:var(--surface);border-color:var(--control)}
+ button:hover:not(:disabled),select:hover{background:var(--soft)}
+ .primary,.primary:hover:not(:disabled),.pick{background:var(--green);color:#102d21;border-color:var(--green)}
+ .primary:hover:not(:disabled),#drop:hover .pick{background:#b0f0d2}
+ :focus-visible{outline-color:#ffca70}
+ #drop,textarea{background:var(--page);border-color:var(--control)}
+ .upload path[fill]{fill:none}
+ textarea::placeholder{color:var(--muted);opacity:1}
+ .lesson{background:#21362c;border-color:var(--line)}
+ .lesson p,.eyebrow{color:var(--muted)}
+ #sample{color:var(--green);border-color:var(--control)}
+ .plate>path{stroke:var(--green)}
+ .plate text{fill:var(--ink)}
+ .extract,.original{border-color:var(--control)}
+ .error{color:#ffafa3}
+ .draft-fields textarea[aria-invalid=true]{border-color:#ff9385}
+ .good{color:#b9f5ce;background:#183e2e;border-color:#74c998}
+ .bad{color:#ffc5bc;background:#502629;border-color:#f59c90}
+}
 @media(max-width:850px){
  .import,.lesson{padding:20px}.import{padding-top:10px}
  .workspace{grid-template-columns:minmax(0,1.6fr) minmax(250px,1fr)}
