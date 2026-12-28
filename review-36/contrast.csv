@@ -1,0 +1,51 @@
+Theme,Element,Foreground,Background,Ratio,Target
+"light","Upload icon","rgb(20, 89, 68)","rgb(250, 252, 249)","8.01",4.5
+"light","Heading","rgb(23, 46, 41)","rgb(248, 249, 246)","13.62",4.5
+"light","Description","rgb(84, 102, 95)","rgb(248, 249, 246)","5.77",4.5
+"light","Lesson description","rgb(66, 88, 73)","rgb(232, 239, 223)","6.55",4.5
+"light","Lesson link","rgb(18, 76, 57)","rgb(232, 239, 223)","8.42",4.5
+"light","Diagram labels","rgb(36, 80, 64)","rgb(232, 239, 223)","7.77",4.5
+"light","File picker","rgb(255, 255, 255)","rgb(20, 89, 68)","8.26",4.5
+"light","Selected input tab","rgb(20, 89, 68)","rgb(255, 255, 255)","8.26",4.5
+"light","Notes","rgb(23, 46, 41)","rgb(252, 253, 251)","14.10",4.5
+"light","Placeholder","rgb(117, 117, 117)","rgb(252, 253, 251)","4.52",4.5
+"light","Notes focus","rgb(169, 104, 13)","rgb(255, 255, 255)","4.49",3
+"light","Start","rgb(255, 255, 255)","rgb(20, 89, 68)","8.26",4.5
+"light","Selected study tab","rgb(20, 89, 68)","rgb(248, 249, 246)","7.82",4.5
+"light","Selected underline","rgb(20, 89, 68)","rgb(248, 249, 246)","7.82",3
+"light","Other tabs","rgb(84, 102, 95)","rgb(248, 249, 246)","5.77",4.5
+"light","Summary","rgb(23, 46, 41)","rgb(255, 255, 255)","14.39",4.5
+"light","Source","rgb(20, 89, 68)","rgb(255, 255, 255)","8.26",4.5
+"light","Selector","rgb(23, 46, 41)","rgb(255, 255, 255)","14.39",4.5
+"light","Primary action","rgb(255, 255, 255)","rgb(20, 89, 68)","8.26",4.5
+"light","Correct answer","rgb(21, 90, 57)","rgb(230, 244, 234)","7.24",4.5
+"light","Incorrect answer","rgb(144, 43, 35)","rgb(255, 240, 235)","7.40",4.5
+"light","Answer explanation","rgb(23, 46, 41)","rgb(237, 243, 238)","12.78",4.5
+"light","Quiz focus","rgb(169, 104, 13)","rgb(255, 255, 255)","4.49",3
+"light","Review text","rgb(23, 46, 41)","rgb(252, 253, 251)","14.10",4.5
+"light","Review label","rgb(84, 102, 95)","rgb(255, 255, 255)","6.10",4.5
+"dark","Upload icon","rgb(145, 225, 188)","rgb(16, 25, 22)","11.68",4.5
+"dark","Heading","rgb(237, 245, 239)","rgb(16, 25, 22)","16.12",4.5
+"dark","Description","rgb(180, 199, 189)","rgb(16, 25, 22)","10.10",4.5
+"dark","Lesson description","rgb(180, 199, 189)","rgb(33, 54, 44)","7.27",4.5
+"dark","Lesson link","rgb(145, 225, 188)","rgb(33, 54, 44)","8.41",4.5
+"dark","Diagram labels","rgb(237, 245, 239)","rgb(33, 54, 44)","11.61",4.5
+"dark","File picker","rgb(16, 45, 33)","rgb(145, 225, 188)","9.65",4.5
+"dark","Selected input tab","rgb(145, 225, 188)","rgb(25, 37, 33)","10.32",4.5
+"dark","Notes","rgb(237, 245, 239)","rgb(16, 25, 22)","16.12",4.5
+"dark","Placeholder","rgb(180, 199, 189)","rgb(16, 25, 22)","10.10",4.5
+"dark","Notes focus","rgb(255, 202, 112)","rgb(25, 37, 33)","10.49",3
+"dark","Start","rgb(16, 45, 33)","rgb(145, 225, 188)","9.65",4.5
+"dark","Selected study tab","rgb(145, 225, 188)","rgb(16, 25, 22)","11.68",4.5
+"dark","Selected underline","rgb(145, 225, 188)","rgb(16, 25, 22)","11.68",3
+"dark","Other tabs","rgb(180, 199, 189)","rgb(16, 25, 22)","10.10",4.5
+"dark","Summary","rgb(237, 245, 239)","rgb(25, 37, 33)","14.24",4.5
+"dark","Source","rgb(145, 225, 188)","rgb(25, 37, 33)","10.32",4.5
+"dark","Selector","rgb(237, 245, 239)","rgb(25, 37, 33)","14.24",4.5
+"dark","Primary action","rgb(16, 45, 33)","rgb(145, 225, 188)","9.65",4.5
+"dark","Correct answer","rgb(185, 245, 206)","rgb(24, 62, 46)","9.63",4.5
+"dark","Incorrect answer","rgb(255, 197, 188)","rgb(80, 38, 41)","8.46",4.5
+"dark","Answer explanation","rgb(237, 245, 239)","rgb(38, 60, 51)","10.64",4.5
+"dark","Quiz focus","rgb(255, 202, 112)","rgb(25, 37, 33)","10.49",3
+"dark","Review text","rgb(237, 245, 239)","rgb(16, 25, 22)","16.12",4.5
+"dark","Review label","rgb(180, 199, 189)","rgb(25, 37, 33)","8.92",4.5
