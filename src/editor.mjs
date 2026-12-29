@@ -1,6 +1,16 @@
 import {cleanText,reviewCards} from './review.mjs';
 import {toTsv} from './deck.mjs';
 
+export function deckFilename(name,format) {
+  const base=cleanText(name).replace(/(?:\.(?:json|tsv)|[. ])+$/i,'').replace(/^[. ]+/,'');
+  const invalid=/[<>:"/\\|?*\x00-\x1f]/g;
+  if (!cleanText(base.replace(invalid,''))) return 'PDF2Study.'+format;
+  const safe=base.replace(invalid,'_');
+  // Windows reserves device names even when followed by an extension.
+  const reserved=/^(?:con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(safe);
+  return (reserved?'_':'')+safe+'.'+format;
+}
+
 export function downloadText(name,data,mime='text/plain') {
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([data],{type:mime+';charset=utf-8'}));
@@ -21,6 +31,13 @@ export function editor(root,cards,en=false) {
     return node;
   };
   const msg=(it,english)=>en?english:it;
+  const label=el('label','deck-name',msg('Nome del mazzo (facoltativo)','Deck name (optional)'));
+  const name=el('input');
+  name.type='text';
+  name.autocomplete='off';
+  name.placeholder='PDF2Study';
+  name.maxLength=80; // Leave room for the extension even with multi-byte characters.
+  label.append(name);
   const count=el('strong');
   count.setAttribute('role','status');
   const json=el('button','','JSON');
@@ -29,7 +46,7 @@ export function editor(root,cards,en=false) {
   const actions=el('div','review-actions');
   const bar=el('div','row review-bar');
   actions.append(jump,json,tsv);
-  bar.append(count,actions);
+  bar.append(count,label,actions);
   const help=el('p','hint',msg(
     'Modifica le carte da esportare. TSV contiene fronte e retro, JSON include anche la fonte. Il ripasso originale rimane invariato.',
     'Edit or exclude draft cards before export. TSV contains the front and back. JSON also preserves the source and page number.'
@@ -61,10 +78,10 @@ export function editor(root,cards,en=false) {
     for (const {include,sync} of selections) { include.checked=true; sync(); }
     selections[0]?.include.focus();
   };
-  json.onclick=()=>downloadText('PDF2Study.json',JSON.stringify(review.result(),null,2),'application/json');
+  json.onclick=()=>downloadText(deckFilename(name.value,'json'),JSON.stringify(review.result(),null,2),'application/json');
   tsv.onclick=()=>{
     const chosen=review.result().map(({front,back,page})=>({prompt:front,answer:back,page}));
-    downloadText('PDF2Study.tsv',toTsv({cards:chosen}),'text/tab-separated-values');
+    downloadText(deckFilename(name.value,'tsv'),toTsv({cards:chosen}),'text/tab-separated-values');
   };
   cards.forEach((card,index)=>{
     const box=el('section','draft');

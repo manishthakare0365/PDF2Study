@@ -7,6 +7,7 @@ let focused;
 class NodeDouble {
   constructor(tag) {
     this.tag = tag;
+    if (tag==='input') this.value='';
     this.children = [];
     this.textContent = '';
   }
@@ -27,7 +28,8 @@ const get = id=>nodes.get(id);
 globalThis.document = {createElement:tag=>new NodeDouble(tag),getElementById:get};
 globalThis.window = {addEventListener(){},scrollTo(){}};
 await import('../src/app.mjs');
-const {editor}=await import('../src/editor.mjs');
+const {editor,deckFilename}=await import('../src/editor.mjs');
+const checkboxes=root=>root.querySelectorAll('input').filter(n=>n.type==='checkbox');
 
 const find = predicate=>get('work').all().find(predicate);
 const action = label=>find(n=>n.textContent===label).onclick();
@@ -257,6 +259,45 @@ test('summary selector preserves keyboard focus after changing length',()=>{
   assert.ok(selector.children.find(n=>n.value===10).selected);
 });
 
+test('deck filenames preserve accents and use one safe export extension',()=>{
+  assert.equal(deckFilename('  Biologia 2  ','tsv'),'Biologia 2.tsv');
+  assert.equal(deckFilename('Caffè e tè.TSV.json','json'),'Caffè e tè.json');
+  assert.equal(deckFilename('Leçon.JSON','tsv'),'Leçon.tsv');
+  assert.equal(deckFilename('Biologia.json .tsv. ','json'),'Biologia.json');
+  assert.equal(deckFilename('Unità 1: A/B\\C?','json'),'Unità 1_ A_B_C_.json');
+  assert.equal(deckFilename('CON','tsv'),'_CON.tsv');
+  assert.equal(deckFilename('LPT1.notes','json'),'_LPT1.notes.json');
+  for (const name of ['', ' \t ', '...', '.json', '<>:"/\\|?*']) {
+    assert.equal(deckFilename(name,'json'),'PDF2Study.json');
+  }
+});
+
+for (const en of [false,true]) {
+  test('review names downloads without changing their contents ('+(en?'English':'Italian')+')',async t=>{
+    const root=new NodeDouble('div');
+    document.body=new NodeDouble('body');
+    t.after(()=>{delete document.body;});
+    let data;
+    t.mock.method(URL,'createObjectURL',blob=>{data=blob; return 'blob:deck';});
+    t.mock.method(globalThis,'setTimeout',()=>0);
+    editor(root,[{prompt:'Question',answer:'Leaves',page:1,text:'Leaves absorb sunlight.'}],en);
+    const label=root.querySelector('.deck-name');
+    assert.equal(label.textContent,en?'Deck name (optional)':'Nome del mazzo (facoltativo)');
+    const name=label.querySelector('input');
+    for (const [format,title] of [['json','JSON'],['tsv',en?'Download TSV':'Scarica TSV']]) {
+      const download=root.all().find(n=>n.textContent===title);
+      name.value='';
+      download.onclick();
+      assert.equal(document.body.children.at(-1).download,'PDF2Study.'+format);
+      const original=await data.text();
+      name.value='Caffè 2.tsv';
+      download.onclick();
+      assert.equal(document.body.children.at(-1).download,'Caffè 2.'+format);
+      assert.equal(await data.text(),original);
+    }
+  });
+}
+
 test('review can restore all excluded cards without losing edits or bypassing validation',()=>{
   for (const en of [false,true]) {
     const root=new NodeDouble('div');
@@ -264,7 +305,7 @@ test('review can restore all excluded cards without losing edits or bypassing va
       {prompt:'Question two',answer:'Answer two',page:2,text:'Source two'}];
     editor(root,cards,en);
     const all=()=>root.all();
-    const boxes=all().filter(n=>n.tag==='input');
+    const boxes=checkboxes(root);
     const fields=all().filter(n=>n.tag==='textarea');
     const downloads=all().filter(n=>n.tag==='button' && (n.textContent==='JSON'||n.textContent===(en?'Download TSV':'Scarica TSV')));
     fields[0].value='Edited question'; fields[0].oninput();
@@ -292,7 +333,7 @@ for (const [en,label] of [[false,'Vai al campo vuoto'],[true,'Go to empty field'
       prompt:'Question '+index,answer:'Answer '+index,page:index+1,text:'Source '+index
     }));
     editor(root,cards,en);
-    const boxes=root.all().filter(n=>n.tag==='input');
+    const boxes=checkboxes(root);
     const fields=root.all().filter(n=>n.tag==='textarea');
     const jump=root.all().find(n=>n.tag==='button' && n.textContent===label);
     assert.ok(jump);
@@ -332,7 +373,7 @@ for (const [en,selected,incomplete] of [
     ],en);
     const count=root.all().find(n=>n.tag==='strong' && n.role==='status');
     const answer=root.all().filter(n=>n.tag==='textarea')[3];
-    const include=root.all().filter(n=>n.tag==='input')[1];
+    const include=checkboxes(root)[1];
     const jump=root.all().find(n=>n.textContent===(en?'Go to empty field':'Vai al campo vuoto'));
     const json=root.all().find(n=>n.textContent==='JSON');
     assert.equal(count.textContent,selected);
@@ -446,7 +487,7 @@ test('review preserves changed drafts until a valid replacement is confirmed',as
   await choose('first.pdf');
   const draft=root.querySelector('textarea');
   const original=draft.value;
-  const included=root.querySelector('input');
+  const included=checkboxes(root)[0];
   draft.value='Edited question';
   draft.oninput();
   included.checked=false;
@@ -476,15 +517,16 @@ test('review preserves changed drafts until a valid replacement is confirmed',as
   await choose('second.pdf');
   assert.equal(prompts.length,1);
   assert.equal(status.textContent,'second.pdf');
-  const next=root.querySelector('input');
+  const next=checkboxes(root)[0];
   next.checked=false;
   next.onchange();
   allow=true;
   await choose('third.pdf');
   assert.equal(prompts.length,2);
   assert.equal(status.textContent,'third.pdf');
-  assert.notEqual(root.querySelector('input'),next);
-  assert.equal(root.querySelector('input').checked,true);
+  assert.notEqual(checkboxes(root)[0],next);
+  assert.equal(checkboxes(root)[0].checked,true);
+  assert.equal(root.querySelector('.deck-name').querySelector('input').value,'');
 });
 
 test('review explains password-protected PDFs, preserves drafts, and allows retry',async t=>{

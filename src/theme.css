@@ -91,6 +91,8 @@ progress{width:100%;accent-color:var(--green);height:9px;margin:16px 0}
 .branch span{display:inline-block;background:var(--soft);border-radius:4px;padding:3px 8px;color:var(--ink);margin:3px;font-size:14px;font-weight:450}
 .review-bar{position:sticky;top:0;padding:12px 0;background:white;z-index:1;border-bottom:1px solid var(--line)}
 #reviewRoot{margin:18px 0;padding-top:6px;overflow-wrap:anywhere}
+.deck-name{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--muted);max-width:100%}
+.deck-name input{width:100%;min-width:0;padding:8px 10px;border:1px solid var(--muted);border-radius:7px;background:inherit;color:var(--ink);font:400 16px/1.4 system-ui,sans-serif}
 .draft{padding:20px 0;border-top:1px solid var(--line)}
 .draft .check{font-weight:650;cursor:pointer}
 .check input{accent-color:var(--green);width:20px;height:20px;margin:0}
